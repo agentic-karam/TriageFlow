@@ -182,7 +182,7 @@ Not adopted: effects that add colour or spectacle the theme rules out (sparks, e
 ## 7. Rules for the effects
 
 - **Reduced motion:** with `prefers-reduced-motion`, the light field is static, the cursor light and orbit are off, loading shows still cells, and entrances become plain fades.
-- **Performance:** one canvas per view for the light field, capped at the device pixel ratio of 2; it pauses when the tab is hidden or the canvas is off screen, and drops to a static frame if a frame takes longer than the budget three times in a row. Loading cells are drawn on the same shared loop.
+- **Performance:** the light field and loading cells are drawn in a render worker through `OffscreenCanvas` (ADR-0020), with a static image where that is unavailable. One canvas per view for the light field, capped at the device pixel ratio of 2; it pauses when the tab is hidden or the canvas is off screen, and drops to a static frame if a frame takes longer than the budget three times in a row. Loading cells are drawn on the same shared loop.
 - **Contrast:** no effect may reduce text contrast below 4.5:1. Text always sits on a surface token, never directly on bright cells.
 - **Restraint:** at most one orbit and one ripple at a time. The effects are quiet on working screens (Inbox, Needs you) and fuller on Overview, onboarding, and the landing page.
 - **No hue.** Every effect uses `--accent-glow` and the steel tones. Colour belongs to status.

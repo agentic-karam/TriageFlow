@@ -580,7 +580,7 @@ Visual language is defined in [`DESIGN.md`](../DESIGN.md). This section covers s
 
 ### 13.1 Stack
 
-Carried over from `whooper-ui` so the look and component habits transfer directly: Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, `frosted-ui`, Motion for React (the successor to Framer Motion), Zustand for client state, TanStack Query for server state, Recharts, `sonner` toasts, React Hook Form + Zod, `lucide-react`. Added: `next-themes` for light and dark mode, and selected React Bits effect components copied into `packages/ui` as source (ADR-0019; the list is in `docs/design/brand-theme.md` §5.6).
+Carried over from `whooper-ui` so the look and component habits transfer directly: Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, `frosted-ui`, Motion for React (the successor to Framer Motion), Zustand as the state manager, TanStack Query as the request cache only, TanStack Virtual for long lists, Recharts, `sonner` toasts, React Hook Form + Zod, `lucide-react`. Added: `next-themes` for light and dark mode, and selected React Bits effect components copied into `packages/ui` as source (ADR-0019; the list is in `docs/design/brand-theme.md` §5.6).
 
 ### 13.2 Routes
 
@@ -636,7 +636,7 @@ Auth.js v5 with Google and email magic-link sign-in, sessions in Postgres (ADR-0
 
 ### 13.5 Live updates
 
-The worker publishes outcome events to Redis pub/sub; `apps/api` fans them out over Server-Sent Events per workspace; the client merges them into the TanStack Query cache. Counts and the activity river update without polling.
+All streaming is Server-Sent Events (ADR-0020). The worker publishes outcome events to Redis pub/sub; `apps/api` fans them out as one SSE stream per workspace. In the browser a dedicated stream worker owns the connection, validates and coalesces events, and posts at most one batch per animation frame; the batch is applied to the Zustand store in a single update. Counts, the activity river, and the hold queue update without polling. Streams resume with `Last-Event-ID`, carry heartbeats, and reconnect with backoff.
 
 ### 13.6 The assistant (secondary)
 
@@ -656,6 +656,46 @@ Examples of what it is for: "Why did you hide this one?", "Stop replying to comm
 - Skeletons for every async surface; optimistic updates for approve, undo, and policy changes.
 - Accessibility: keyboard paths for every action, visible focus, contrast checked in CI with axe.
 - Performance budget enforced in CI with Lighthouse: LCP and interaction latency thresholds on the dashboard route.
+
+### 13.8 Performance architecture
+
+The main thread is for input and paint; everything else moves off it or waits its turn (ADR-0020).
+
+**Workers**
+
+| Worker | Job | Why off the main thread |
+|---|---|---|
+| Render | Draws the light field and cell-loading canvases through `OffscreenCanvas` | Background animation never competes with clicks and typing |
+| Stream | Owns the SSE connection; parses, validates, and batches events | A burst of comments costs one store update per frame, not one per event |
+| Data | Buckets and downsamples chart series to the pixels available; computes Insights rollups | Weeks of data never block rendering; charts stay SVG and accessible |
+| Search | Indexes and queries inbox rows and command-palette entries | Filtering tens of thousands of rows stays instant while typing |
+
+Workers start lazily on the first route that needs them, exchange messages typed by `packages/contracts`, and pass large arrays as transferable buffers.
+
+**State**
+
+- Zustand, one store per feature (`inbox`, `overview`, `holds`, `settings`, `assistant`), each split into slices.
+- Components subscribe through selectors, so a row re-renders only when its own data changes.
+- Live data enters through one `applyBatch` action per frame. Optimistic actions (approve, undo, policy edits) update the store first and reconcile with the server response.
+- TanStack Query caches fetched pages and handles pagination and retries; it holds no live state.
+
+**Rendering**
+
+- Server Components and streamed Suspense boundaries for the shell and first data; client components only where there is interaction.
+- Effects, charts, and the assistant are separate chunks loaded on demand; the Inbox route ships none of them up front.
+- Lists are virtualised; off-screen sections use `content-visibility: auto`; canvases and animation loops pause when hidden.
+- Non-urgent updates run in transitions; long tasks are chunked and yield to input; fonts load through `next/font`; post thumbnails are sized, lazy, and served in modern formats.
+- Likely next routes are prefetched on hover or when idle.
+
+**Budgets, enforced in CI and watched in the field**
+
+| Metric | Budget |
+|---|---|
+| Interaction latency, 75th percentile | Under 200 ms |
+| Longest main-thread task from our code during a 20 events/second stream | Under 50 ms |
+| Largest contentful paint, Overview | Under 2.5 s |
+| Layout shift | Under 0.1 |
+| Stress: 50,000 inbox rows and 100 events/second for one minute | Frame rate and memory within set limits |
 
 ---
 
