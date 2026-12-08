@@ -569,6 +569,33 @@ Instagram accounts must be professional (Business or Creator) and linked to a Fa
 - Token refresh before expiry (`AccountSyncWorkflow`), with a dashboard banner when reconnection is needed.
 - Respect platform rules on automated activity; the pacing in §6.3 and the per-account caps are the mechanism.
 
+### 11.6 What Meta's documentation says (checked 2026-12-07)
+
+Read from developers.facebook.com on this date. Several pages were served from copies a few weeks old. Re-check before each milestone that touches Meta, and against a real delivery before connecting a creator's account.
+
+| Topic | Documented behaviour | Where we rely on it |
+|---|---|---|
+| Graph API version | v26.0 (released 2026-07-29) is the version in the reference pages and examples read; two pages already show v27.0. Each version lasts about two years | The version is configuration in `packages/meta-client`, never hard-coded in calls |
+| Webhook handshake | `GET` with `hub.mode=subscribe`, `hub.verify_token`, `hub.challenge`; answer with the challenge | `apps/api` webhooks feature |
+| Webhook signature | `X-Hub-Signature-256: sha256=<HMAC-SHA256 of the payload with the app secret>` | Verified over the raw body before parsing |
+| Delivery | Retried for up to 36 hours with decreasing frequency; duplicates are possible; up to 1,000 updates per batch, batching not guaranteed; answer `200` | The dedup claim lives 48 hours; each update is handled on its own |
+| TLS | A valid certificate is required; self-signed is not accepted | Infrastructure |
+| Instagram `comments` value | `id` (the Facebook Login example names it `comment_id`), `text` (absent when there is no text), `from{id, username, self_ig_scoped_id}`, `media{id, media_product_type, ad_id, ad_title, original_media_id}`, `parent_id` on replies. `object` is `instagram`; `entry.id` is the professional account | The parser accepts both id names |
+| Instagram envelope | Facebook Login: updates inside `entry[].changes[]`. Business Login for Instagram: `field` and `value` directly on the entry | The parser accepts both |
+| Instagram `live_comments` | A separate field with potentially heavy volume | Not subscribed, and ignored if received |
+| Receiving Instagram comments | The app must be Live with Advanced Access for comments; the professional account must be public; subscribe with `POST /me/subscribed_apps?subscribed_fields=comments` | Onboarding (tickets 31 and 32) |
+| Page `feed` value | `item`, `verb`, `comment_id`, `post_id`, `parent_id`, `message`, `from{id, name}`, `created_time`, and more. `item` includes `comment`, `reaction`, `post`; `verb` includes `add`, `edited`, `remove`, `hide`. Needs `pages_manage_metadata` granted by a Page admin with moderate privileges | The parser takes only `item=comment` with `verb=add` |
+| Instagram reply | `POST /{ig-comment-id}/replies` with `message`; returns `{id}` | Reply activity |
+| Instagram hide | `POST /{ig-comment-id}?hide=true` or `false`; returns `{success}`. The media owner's own comments stay visible; not supported on live video | Hide activity; undo |
+| Instagram delete | `DELETE /{ig-comment-id}`; only the media owner can delete; not on live video | Undo of our reply |
+| Instagram hosts and permissions | Facebook Login: `graph.facebook.com`, `instagram_basic`, `instagram_manage_comments`, `pages_read_engagement`. Instagram Login: `graph.instagram.com`, `instagram_business_basic`, `instagram_business_manage_comments` | §11.2 lists the Facebook Login set |
+| Facebook reply | `POST /{comment-id}/comments` with `message`; returns `{id}`; needs `pages_manage_engagement` or the moderate task | Reply activity |
+| Facebook hide | `POST /{comment-id}` with `is_hidden` ("only applicable to Page comments"); returns `{success}` | Hide activity |
+| Facebook delete | `DELETE /{comment-id}`; returns `{success}` | Undo of our reply |
+| Errors in the references | `190` invalid token, `200` permissions, `100` invalid parameter, `368` blocked as abusive, `80001` too many calls for a Page | Retry and reconnect handling in the client |
+
+Not confirmed from the pages read: an example payload for a Facebook comment event, the exact permissions for hiding and deleting a Facebook comment, numeric rate limits, and whether `text` can be an empty string.
+
 ---
 
 ## 12. Data model (Postgres, Drizzle)
