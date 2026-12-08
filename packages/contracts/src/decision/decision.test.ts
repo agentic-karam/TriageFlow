@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Action, Decision, Hold, HoldReason, Label } from "../index.js";
+import { Action, Decision, Hold, HoldReason, Label } from "../index.ts";
 
 const decision = {
   commentId: "c_1",

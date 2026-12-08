@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Action } from "../action/action.js";
+import { Action } from "../action/action.ts";
 
 /** The complete list of reasons a comment waits for a person (spec §5.3). Adding one requires an ADR. */
 export const HoldReason = z.enum([
