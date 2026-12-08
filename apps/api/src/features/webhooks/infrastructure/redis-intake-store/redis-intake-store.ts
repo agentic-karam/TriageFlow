@@ -1,6 +1,7 @@
 import type { IntakeStore } from "../../application/receive-webhook/receive-webhook.js";
 
-const DEDUP_TTL_SECONDS = 24 * 60 * 60;
+// Meta retries a failed delivery for up to 36 hours, so a claim must outlive that.
+const DEDUP_TTL_SECONDS = 48 * 60 * 60;
 const COUNTER_TTL_SECONDS = 8 * 24 * 60 * 60;
 
 /** The four Redis commands intake uses; a node-redis client satisfies this. */

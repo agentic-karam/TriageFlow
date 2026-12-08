@@ -63,6 +63,48 @@ describe("commentsFromWebhook", () => {
     expect(commentsFromWebhook(payload, receivedAt)[0]?.parentCommentId).toBe("c_0");
   });
 
+  it("reads the Business Login for Instagram shape: field and value directly on the entry", () => {
+    const value = {
+      id: "c_7",
+      text: "nice",
+      from: { id: "u_3", username: "ana" },
+      media: { id: "m_2", media_product_type: "REELS" },
+    };
+    const payload = {
+      object: "instagram",
+      entry: [{ id: "ig_account_1", time: 1765101600, field: "comments", value }],
+    };
+    expect(commentsFromWebhook(payload, receivedAt)).toMatchObject([
+      { platformCommentId: "c_7", platformPostId: "m_2", accountId: "ig_account_1", authorHandle: "ana" },
+    ]);
+  });
+
+  it("reads an Instagram comment whose id arrives as comment_id, with the extra documented fields", () => {
+    const payload = structuredClone(instagram);
+    const value = {
+      comment_id: "c_8",
+      text: "hey",
+      from: { id: "u_9", username: "fan", self_ig_scoped_id: "s_1" },
+      media: { id: "m_1", ad_id: "ad_1", original_media_id: "m_0" },
+    };
+    Object.assign(payload.entry[0] ?? {}, { changes: [{ field: "comments", value }] });
+    expect(commentsFromWebhook(payload, receivedAt)[0]?.platformCommentId).toBe("c_8");
+  });
+
+  it("drops an Instagram comment that has no text field at all (a GIF or sticker)", () => {
+    const payload = structuredClone(instagram);
+    Object.assign(payload.entry[0] ?? {}, {
+      changes: [{ field: "comments", value: { id: "c_9", from: { id: "u", username: "fan" }, media: { id: "m" } } }],
+    });
+    expect(commentsFromWebhook(payload, receivedAt)).toEqual([]);
+  });
+
+  it("ignores live_comments, which are a separate high-volume field", () => {
+    const payload = structuredClone(instagram);
+    Object.assign(payload.entry[0]?.changes[0] ?? {}, { field: "live_comments" });
+    expect(commentsFromWebhook(payload, receivedAt)).toEqual([]);
+  });
+
   it("reads a Facebook top-level comment; the post is not its parent comment", () => {
     expect(commentsFromWebhook(facebook, receivedAt)).toEqual([
       {
