@@ -1,14 +1,18 @@
-import type { Action, HoldReason, Label, PolicySettings, SafetyFlag } from "@triageflow/contracts";
+import type { Action, HoldReason, Label, PolicySettings, ReplySource, SafetyFlag } from "@triageflow/contracts";
 
 /** What the engine is told. It never receives comment text (spec §7.1). */
 export type PolicyInput = {
   label: Label;
   safetyFlags: readonly SafetyFlag[];
   settings: PolicySettings;
+  /** The keyword rule matched by the rules tier or selected by the adjudicator: an id, never text (ADR-0021). */
+  keywordRuleId?: string;
+  /** The account's enabled rule ids; an id outside this list is ignored. */
+  enabledKeywordRuleIds?: readonly string[];
 };
 
 /** Exactly one action. `hold` is set when a person must look: on its own action, or beside a HIDE for a threat. */
-export type PolicyDecision = { action: Action; hold?: HoldReason };
+export type PolicyDecision = { action: Action; hold?: HoldReason; replySource?: ReplySource; keywordRuleId?: string };
 
 // Spec §5.2, default column.
 const DEFAULTS: Record<Label, Action> = {
@@ -47,12 +51,28 @@ function chosenAction(label: Label, settings: PolicySettings): Action {
   return action;
 }
 
-export function decide({ label, safetyFlags, settings }: PolicyInput): PolicyDecision {
+export function decide({
+  label,
+  safetyFlags,
+  settings,
+  keywordRuleId,
+  enabledKeywordRuleIds,
+}: PolicyInput): PolicyDecision {
   let action = chosenAction(label, settings);
+
+  if (label === "threat") return { action, hold: "protected_label" };
+  if (action === "HOLD" && PROTECTED.includes(label)) return { action, hold: "protected_label" };
+  if (action === "HIDE") return { action };
+
+  // The creator's own stored message: it outranks their preset and softer overrides, and an injected
+  // comment cannot change it, so the injection rule below does not apply to it.
+  if (keywordRuleId !== undefined && enabledKeywordRuleIds?.includes(keywordRuleId))
+    return { action: "REPLY", replySource: "keyword", keywordRuleId };
+
   // A comment suspected of carrying instructions never gets a generated reply (spec §7.2).
   if (action === "REPLY" && safetyFlags.includes("injection_suspect")) action = "NONE";
 
-  if (label === "threat") return { action, hold: "protected_label" };
-  if (action === "HOLD") return { action, hold: PROTECTED.includes(label) ? "protected_label" : "creator_setting" };
+  if (action === "HOLD") return { action, hold: "creator_setting" };
+  if (action === "REPLY") return { action, replySource: "generated" };
   return { action };
 }
