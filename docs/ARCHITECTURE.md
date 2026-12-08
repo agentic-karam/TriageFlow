@@ -706,12 +706,67 @@ Every Redis key has a TTL and a documented rebuild path. Losing Redis degrades s
 - Meta tokens are envelope-encrypted with KMS; plaintext exists only in worker memory during a call.
 - Service accounts per service with least privilege; no service has both token-decrypt and public-ingress roles except `worker-ts` (decrypt only) and `api` (ingress only).
 - Row-level workspace scoping enforced in the query layer and tested.
-- Secrets never in images or env files; `gitleaks` in CI and as a pre-commit hook.
+- Secrets never in images or committed files; `gitleaks` in CI and as a pre-commit hook. The full policy is §14.5.
 - Audit log of every outbound platform action and every policy change.
 
 ### 14.4 Environments
 
 `local` (Docker Compose + simulators), `preview` (per pull request, web and api only, pointed at staging data services with a seeded workspace), `staging` (full stack, Meta test app), `prod`.
+
+### 14.5 Secrets and environment configuration
+
+One policy for every service (ADR-0016). The runbook for a leak is [`docs/runbooks/leaked-secret.md`](runbooks/leaked-secret.md).
+
+**The env contract.** Each app has one `env` module that declares every variable it reads (Zod in TypeScript, pydantic-settings in Python), marks each `secret` or `config`, and is the only place the environment is read. The app validates at startup and refuses to boot on a missing or malformed value, naming it. There are no fallback defaults for credentials.
+
+**Inventory and access**
+
+| Secret | Read by | Stored in | Rotation |
+|---|---|---|---|
+| Meta app secret, webhook verify token | `api` | Secret Manager | 90 days, and on any suspicion |
+| Meta page and user tokens | `worker-ts` (decrypt), `api` (write on connect) | Postgres, envelope-encrypted with KMS | Refreshed before expiry by `AccountSyncWorkflow` |
+| Claude API key | `worker-ts`, `api` (assistant) | Secret Manager | 90 days |
+| Database credentials | `api`, `worker-ts`, `worker-ml` (read-only where possible) | Secret Manager; IAM database auth preferred | 90 days if passwords are used |
+| Redis auth | `api`, `worker-ts` | Secret Manager | 180 days |
+| Session and auth signing keys | `api`, `web` (server side only) | Secret Manager | 180 days, overlapping keys |
+| Temporal payload codec key | `worker-ts`, `worker-ml`, codec endpoint | KMS-wrapped data key | Yearly; old keys kept for decryption |
+| KMS keys | Service accounts by role | Cloud KMS | Automatic rotation |
+
+The committed version of this table is checked against Terraform; a service account gets access to a secret only if its row says so.
+
+**Environments.** Local, preview, staging, and production each have their own secrets and service accounts; nothing is shared across them. Preview environments use a dedicated low-privilege secret set and seeded data, never production or staging credentials.
+
+**Local development.** `make setup` generates each app's `.env` from the contract with values that point only at local services (Compose Postgres, Redis, Temporal, and the Meta simulator). Env files are git-ignored, generated rather than copied, and never taken from a deployed environment. `.env.example` lists every variable with a description and no values. A developer who needs a real third-party key locally loads it from their own Secret Manager access through a script that does not print it.
+
+**The browser.** `web` holds no backend secrets. Only allowlisted, non-secret variables may use the `NEXT_PUBLIC_` prefix; the build fails if a `secret` variable has that prefix or is imported from client code.
+
+**In code and data**
+
+- Credentials travel in headers or request bodies, never in URLs or query strings.
+- Logs, traces, and error messages pass through a redactor; secrets and comment text are never logged.
+- Workflows and activities take references (an account id), not secrets. The activity that needs a token fetches and decrypts it and drops it when done.
+- Temporal payloads carry comment text, so they are encrypted with a payload codec.
+- Test fixtures use obviously fake values; recorded Meta responses are scrubbed before commit.
+
+**Agents.** An agent does not read, print, write, or work around a secret, and does not read `.env` files or credential stores. When a step needs one, it gives the person the exact command and waits. The credential-guard hook and `permissions.deny` rules for `Read(**/.env*)` and credential paths enforce this (§16.10).
+
+**CI/CD**
+
+- Deploys authenticate with Workload Identity Federation, bound to this repository and to protected branches and tags. No long-lived cloud keys in GitHub.
+- A secret is given to the step that uses it, never to a whole job or workflow, so dependency install and build steps never see it.
+- Jobs with deploy rights run only through GitHub Environments with required approval. Pull requests from forks and workflows triggered by untrusted input get no secrets.
+- Secret scanning and push protection are on; `gitleaks` runs in pre-commit and CI.
+
+**Checks**
+
+| Check | Where |
+|---|---|
+| Every variable read in code is declared; `.env.example` and the access table match the contracts and Terraform | `env-contract` job in `ci.yml` |
+| No secret reaches client code or a `NEXT_PUBLIC_` name | `env-contract` job; web build |
+| Each service refuses to start without each required variable | Startup test per service |
+| Known fake secrets never appear in logs or traces | Log-redaction test |
+| An agent session cannot read an env file | Harness test |
+| Rotation works without a deploy | Staging rehearsal each milestone |
 
 ---
 
@@ -855,7 +910,7 @@ General code review is `ponytail-review`, not a separate agent.
 | SessionStart | Context | Prints the ADRs governing recently changed paths; reports if shared memory is not set up (`make setup`); in a session whose git identity is a bot, sets the commit author from `.claude/owner` |
 | PreToolUse (Bash) | Command guard | Blocks destructive commands, `--no-verify`, and anything touching production |
 | PreToolUse (Edit, Write, Bash) | Harness protection | Blocks writes to the protected paths by any route (§16.10), and edits that weaken existing lint, type, or CI configuration |
-| PreToolUse (Read, Bash) | Credential guard | Refuses to read credential files or print secrets into the conversation |
+| PreToolUse (Read, Bash, Write, Edit) | Credential guard | Refuses to read `.env` files and credential stores, to print secrets into the conversation, or to write content that contains a secret pattern |
 | PreToolUse (Edit, Write on protected paths) | ADR reminder | Names the governing ADRs before the first edit |
 | PreToolUse (Write, new file) | Placement guide | States the feature, layer, and unit folder a new file belongs in; blocks banned locations (§3.1) |
 | PostToolUse (Edit, Write) | Accumulate | Records the edited file; on `workflows/**` also runs the determinism lint; on `packages/policy/**` runs the matrix tests |

@@ -66,7 +66,7 @@ make doctor         # verify local toolchain and services
 4. **The policy engine stays pure.** No I/O in `packages/policy`. Every matrix row has a test. Adding a new HOLD reason requires an ADR in `docs/adr/`.
 5. **Auto-send is the default.** Do not add approval steps, drafts, or content filters to the reply path beyond the outbound integrity check described in the spec.
 6. **Contracts first.** Change `packages/contracts` before the code that uses it; never duplicate a schema.
-7. **No secrets in code, logs, fixtures, or prompts.** Tokens are decrypted only inside the activity that uses them.
+7. **Secrets are not yours to handle (ADR-0016).** Never read, print, or write a secret, an `.env` file, or a credential store; when a step needs one, give the person the exact command and wait. No secrets in code, logs, URLs, fixtures, prompts, memory, or workflow arguments. Read the environment only through the app's `env` module, declare every new variable there and in `.env.example`, and add no default for a missing credential. Nothing secret may be `NEXT_PUBLIC_`.
 8. **Prompt changes need evidence.** Run `make prompt-eval` and include the result in the pull request.
 9. **UI uses tokens.** No raw colours; every component works in light and dark and respects reduced motion. See `DESIGN.md`.
 10. **Fix the code, not the gate.** Do not loosen lint, type, test, or CI configuration to make a change pass.

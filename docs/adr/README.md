@@ -56,3 +56,4 @@ Protected paths: `tools/structure-lint/**`, dependency-cruiser and import-linter
 | [0013](0013-proof-of-change.md) | Every change ships with proof that it works | Accepted |
 | [0014](0014-independent-review.md) | Review is independent of the author | Accepted |
 | [0015](0015-protected-and-tested-harness.md) | The harness is protected from the agents it governs, and is itself tested | Accepted |
+| [0016](0016-secrets-and-environment.md) | Secrets and environment configuration | Accepted |
