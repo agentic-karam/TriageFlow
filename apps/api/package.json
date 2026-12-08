@@ -12,6 +12,6 @@
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@triageflow/contracts": "workspace:*",
-    "hono": "^5.0.0"
+    "hono": "^4.13.23"
   }
 }

@@ -12,7 +12,7 @@ The owner requires the latest version of every package; stale library versions a
 
 ## Decision
 
-1. **Every direct dependency, in every language, is on its latest stable release.** This covers npm packages, Python packages, the package managers, Node and Python themselves (latest active LTS for Node, latest stable Python supported by our dependencies), GitHub Actions, base images, and Terraform providers. Pre-releases are not used.
+1. **Every direct dependency, in every language, is on its latest stable release.** This covers npm packages, Python packages, the package managers, Node and Python themselves (latest active LTS for Node, latest stable Python supported by our dependencies), GitHub Actions, base images, and Terraform providers. Pre-releases are not used. "Latest" means the newest release that is at least 24 hours old: pnpm's release-age window stays on, because brand-new releases are where hijacked packages show up, and it is never relaxed with per-package exclusions.
 2. **Add with the resolver, never from memory.** A dependency is added with the package manager's add command so the current latest is resolved. Version numbers are not typed by hand, and an agent does not pick a version it remembers.
 3. **Lockfiles pin exact versions** for reproducible builds; freshness comes from frequent updates, not loose ranges.
 4. **Updates are automated and continuous.** Renovate opens update pull requests as releases appear, grouped sensibly; patch and minor updates merge automatically when all checks pass; majors get a pull request that a person merges.

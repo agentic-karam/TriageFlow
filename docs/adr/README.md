@@ -35,7 +35,7 @@ If you are unsure, write a short one. A ten-line ADR is fine.
 4. CI (`adr-check.yml`) fails a pull request that touches a protected path without referencing an ADR, and checks that the index, numbering, and status lines are consistent.
 5. After merge, update the affected section of `docs/ARCHITECTURE.md` in the same pull request so the spec and the ADRs never disagree.
 
-Protected paths: `tools/structure-lint/**`, dependency-cruiser and import-linter configs, `packages/contracts/**`, `packages/policy/**`, `packages/db/schema/**`, `apps/worker-ts/src/workflows/**`, `infra/terraform/**`, `.github/workflows/deploy-*.yml`, `.claude/settings.json`, `.claude/hooks/**`, `.claude/rules/**`, `ml/eval/gates/**`, `ml/eval/heldout/**`.
+Protected paths: `tools/structure-lint/**`, import-linter config, `packages/contracts/**`, `packages/policy/**`, `packages/db/schema/**`, `apps/worker-ts/src/workflows/**`, `infra/terraform/**`, `.github/workflows/deploy-*.yml`, `.claude/settings.json`, `.claude/hooks/**`, `.claude/rules/**`, `ml/eval/gates/**`, `ml/eval/heldout/**`.
 
 ## Index
 

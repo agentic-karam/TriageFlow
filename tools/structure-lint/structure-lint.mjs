@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Folder-structure rules from ADR-0011 (spec §3.1). Import direction is dependency-cruiser's job.
+// Folder-structure rules from ADR-0011 (spec §3.1). Import direction lives in import-rules.mjs.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { lintImports } from "./import-rules.mjs";
 
 const SOURCE = /\.(ts|tsx|mts|py)$/;
 const TEST = /(\.test\.(ts|tsx|mts)|(^|\/)test_[^/]+\.py|_test\.py)$/;
@@ -68,7 +69,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   );
   let failed = 0;
   for (const { path, kind } of roots) {
-    for (const v of lintRoot(join(repo, path), kind)) {
+    for (const v of [...lintRoot(join(repo, path), kind), ...lintImports(join(repo, path))]) {
       console.error(`${path}/${v.path}: ${v.message} [${v.rule}]`);
       failed++;
     }
