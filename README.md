@@ -10,6 +10,9 @@ Needs Node 22+, pnpm (through corepack), and uv.
 
 ```bash
 make setup     # dependencies and the shared-memory path, once per checkout
+make dev       # local Postgres, Redis and Temporal (Docker), then every app with hot reload
+make doctor    # is the toolchain installed and is every local service reachable?
+make down      # stop the local services
 make check     # lint, typecheck, folder structure and import boundaries, tests
 ```
 

@@ -1,10 +1,19 @@
-.PHONY: setup lint typecheck test structure check doctor
+.PHONY: setup dev down lint typecheck test structure check doctor
+
+COMPOSE := docker compose -f infra/docker/docker-compose.dev.yml
 
 setup: ## once per checkout: dependencies and the shared-memory path
 	corepack enable
 	pnpm install --frozen-lockfile
 	cd apps/worker-ml && uv sync
 	@test -f .claude/settings.local.json || printf '{\n  "autoMemoryDirectory": "%s"\n}\n' "$(CURDIR)/.claude/memory" > .claude/settings.local.json
+
+dev: ## local services, then every app with hot reload (spec §16.1)
+	$(COMPOSE) up -d --wait
+	pnpm turbo run dev
+
+down: ## stop local services; data is kept
+	$(COMPOSE) down
 
 lint:
 	pnpm lint
@@ -23,7 +32,8 @@ structure: ## folder structure and import boundaries (ADR-0011)
 
 check: lint typecheck structure test
 
-doctor:
+doctor: ## toolchain, then every local service
 	@node -e 'const [maj]=process.versions.node.split("."); if (maj<22) { console.error("node >= 22 required"); process.exit(1) }'
 	@pnpm --version >/dev/null && uv --version >/dev/null && echo "toolchain ok: node $$(node -v), pnpm $$(pnpm -v), $$(uv --version)"
 	@test -f .claude/settings.local.json || echo "shared memory is not set up: run 'make setup'"
+	@node tools/doctor/doctor.mjs
