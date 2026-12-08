@@ -265,6 +265,12 @@ importers:
         specifier: ^0.31.11
         version: 0.31.11
 
+  packages/policy:
+    dependencies:
+      '@triageflow/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+
 packages:
 
   '@biomejs/biome@2.6.10':
