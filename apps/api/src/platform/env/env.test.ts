@@ -14,6 +14,7 @@ it("loads a complete environment and defaults only the port", () => {
 
 it("fails fast on a missing credential and names it without printing any value", () => {
   const attempt = () => loadEnv({ ...valid, META_APP_SECRET: undefined, META_VERIFY_TOKEN: "short" });
+
   expect(attempt).toThrow(/META_APP_SECRET, META_VERIFY_TOKEN/);
   expect(attempt).not.toThrow(/short|bbbb/);
 });

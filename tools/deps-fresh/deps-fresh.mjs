@@ -12,12 +12,17 @@ const days = (from, to) => Math.floor((Date.parse(to) - Date.parse(from)) / 86_4
 export function evaluate({ outdated, publishedAt, exceptions, today }) {
   const problems = [];
   const excused = new Map(exceptions.map((e) => [e.name, e]));
+
   for (const { name, current, latest } of outdated) {
     const behind = days(publishedAt[name], today);
+
     if (behind <= GRACE_DAYS || excused.has(name)) continue;
+
     problems.push(`${name} ${current} is ${behind} days behind ${latest}: update it, or add a dated exception`);
   }
+
   const stale = new Set(outdated.map((o) => o.name));
+
   for (const e of exceptions) {
     if (!e.reason || !e.owner) problems.push(`exception for ${e.name} needs a reason and an owner`);
     if (!stale.has(e.name)) problems.push(`${e.name} is up to date: remove its exception`);
@@ -26,6 +31,7 @@ export function evaluate({ outdated, publishedAt, exceptions, today }) {
     else if (days(today, e.reviewBy) > MAX_EXCEPTION_DAYS)
       problems.push(`exception for ${e.name} is reviewed more than ${MAX_EXCEPTION_DAYS} days out`);
   }
+
   return problems;
 }
 
@@ -45,6 +51,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const exceptions = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
   const outdated = [];
   const publishedAt = {};
+
   for (const [name, { current }] of Object.entries(
     JSON.parse(run("pnpm", ["outdated", "-r", "--format", "json"]) || "{}"),
   )) {
@@ -54,15 +61,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       .filter((v) => STABLE.test(v) && newer(v, current))
       .sort((a, b) => (newer(a, b) ? 1 : -1))
       .at(-1);
+
     if (!latest) continue;
+
     outdated.push({ name, current, latest });
     publishedAt[name] = times[latest];
   }
   for (const o of outdated)
     console.log(`behind: ${o.name} ${o.current} -> ${o.latest} (published ${publishedAt[o.name].slice(0, 10)})`);
+
   const problems = evaluate({ outdated, publishedAt, exceptions, today: new Date().toISOString() });
+
   for (const p of problems) console.error(`deps-fresh: ${p}`);
+
   if (problems.length) process.exit(1);
+
   console.log(
     `deps-fresh: ok (${outdated.length} within the ${GRACE_DAYS}-day window, ${exceptions.length} exceptions)`,
   );

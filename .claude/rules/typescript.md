@@ -14,3 +14,4 @@ paths:
 - No `any`, no non-null assertions to silence the checker, no default exports.
 - Each unit is a folder with its test beside it.
 - Before using a library or framework API, read its official documentation for the installed version; the package's own docs and types in `node_modules` come first (ADR-0027).
+- Separate statements of different kinds with one empty line; keep runs of the same kind together (ADR-0028). `pnpm format` fixes it.

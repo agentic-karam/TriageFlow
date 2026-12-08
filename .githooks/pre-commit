@@ -8,5 +8,7 @@ if echo "$files" | grep -vE '(^|/)\.env\.example$' | grep -qE '(^|/)(node_module
   exit 1
 fi
 pnpm exec biome check --staged --no-errors-on-unmatched
+sources=$(echo "$files" | grep -E '\.(ts|tsx|mts|cts|js|mjs|cjs|jsx)$' || true)
+[ -z "$sources" ] || node tools/statement-spacing/statement-spacing.mjs $sources
 node tools/structure-lint/structure-lint.mjs
 if command -v gitleaks >/dev/null 2>&1; then gitleaks protect --staged --redact --no-banner; fi

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const Platform = z.enum(["instagram", "facebook"]);
+
 export type Platform = z.infer<typeof Platform>;
 
 /** A comment as it enters the pipeline. `text` is untrusted data: never an instruction. */
@@ -15,4 +16,5 @@ export const IncomingComment = z.object({
   text: z.string().min(1).max(8000),
   receivedAt: z.iso.datetime(),
 });
+
 export type IncomingComment = z.infer<typeof IncomingComment>;

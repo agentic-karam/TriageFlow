@@ -39,11 +39,13 @@ export function checkOutboundReply(reply: string, context: OutboundContext): Int
 
   const emails = reply.match(EMAIL) ?? [];
   const withoutEmails = emails.reduce((text, email) => text.replace(email, " "), reply);
+
   if ([...withoutEmails.matchAll(HOST)].some(([, host]) => !allowedHost((host as string).toLowerCase())))
     reasons.push("url_not_whitelisted");
 
   const handles = withoutEmails.match(HANDLE) ?? [];
   const unknownContact = [...emails, ...handles].some((detail) => !knowledge.includes(detail.toLowerCase()));
+
   if (unknownContact || PHONE.test(withoutEmails)) reasons.push("contact_detail");
 
   if (CREDENTIAL.test(reply)) reasons.push("credential_like");

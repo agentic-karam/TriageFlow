@@ -48,8 +48,10 @@ test("credential guard refuses env files, credential stores, and printing secret
   assert.ok(credential(file("Read", "/repo/.env.production")));
   assert.ok(credential(file("Write", "/repo/infra/service-account-credentials.json")));
   assert.ok(credential(file("Read", "/home/me/.ssh/id_ed25519")));
+
   for (const c of ["cat apps/api/.env", "source .env && pnpm dev", "gcloud secrets versions access latest --secret=meta", "printenv", "echo $META_APP_SECRET"])
     assert.ok(credential(bash(c)), `should block: ${c}`);
+
   assert.ok(credential(file("Write", "/repo/x.ts", { content: `const k = "sk-${"a1".repeat(15)}"` })));
   assert.ok(credential(file("Edit", "/repo/x.ts", { new_string: "-----BEGIN RSA PRIVATE KEY-----" })));
 });
@@ -57,6 +59,7 @@ test("credential guard refuses env files, credential stores, and printing secret
 test("credential guard allows the env contract, examples, and ordinary commands", () => {
   assert.equal(credential(file("Read", "/repo/apps/api/.env.example")), undefined);
   assert.equal(credential(file("Edit", "/repo/apps/api/src/platform/env/env.ts", { new_string: "META_APP_SECRET: z.string().min(16)," })), undefined);
+
   for (const c of ["cat apps/api/.env.example", "pnpm test", "env PORT=8080 pnpm dev", "grep -rn environment docs"])
     assert.equal(credential(bash(c)), undefined, `should allow: ${c}`);
 });
@@ -66,8 +69,10 @@ test("protected paths cannot be edited directly or through the shell, but can be
   assert.ok(protectedPath(file("Write", "/repo/.claude/hooks/command-guard.mjs")));
   assert.ok(protectedPath(file("Edit", "/repo/.github/workflows/ci.yml")));
   assert.ok(protectedPath(file("Edit", "/repo/tools/structure-lint/structure-lint.mjs")));
+
   for (const c of ["sed -i 's/x/y/' .claude/settings.json", "echo '{}' > .claude/settings.json", "git checkout main -- .github/CODEOWNERS", "mv x .claude/hooks/command-guard.mjs"])
     assert.ok(protectedPath(bash(c)), `should block: ${c}`);
+
   assert.equal(protectedPath(bash("cat .claude/settings.json")), undefined);
   assert.equal(protectedPath(bash("node --test .claude/hooks/hooks.test.mjs")), undefined);
   assert.equal(protectedPath(file("Edit", "/repo/.claude/agents/architect.md")), undefined);
@@ -76,6 +81,7 @@ test("protected paths cannot be edited directly or through the shell, but can be
 
 test("session start reports missing setup and makes the owner the author only in a bot session", () => {
   const ownerFile = "Ada Lovelace <ada@example.test>\n";
+
   assert.deepEqual(plan({ hasLocalSettings: true, gitEmail: "ada@example.test", authorEmail: "", ownerFile }), { messages: [] });
   assert.match(plan({ hasLocalSettings: false, gitEmail: "ada@example.test", authorEmail: "", ownerFile }).messages[0], /make setup/);
   assert.deepEqual(plan({ hasLocalSettings: true, gitEmail: "noreply@anthropic.com", authorEmail: "", ownerFile }).author, { name: "Ada Lovelace", email: "ada@example.test" });
@@ -87,6 +93,7 @@ const run = (hook, input) => spawnSync("node", [fileURLToPath(new URL(hook, impo
 
 test("as a process: exit 2 with the reason on a block, 0 on allow, and 0 on a payload it cannot read", () => {
   const blocked = run("./command-guard.mjs", JSON.stringify(bash("git add -A")));
+
   assert.equal(blocked.status, 2);
   assert.match(blocked.stderr, /Stage files by path/);
   assert.equal(run("./command-guard.mjs", JSON.stringify(bash("pnpm test"))).status, 0);

@@ -60,6 +60,7 @@ export function rulesTier(input: RulesInput): RulesOutcome {
   const blocked = input.blocklist.some((entry) =>
     entry.startsWith("user:") ? entry === author : containsPhrase(folded, entry),
   );
+
   if (blocked) return spam("blocklist");
 
   if (!input.allowlist.includes(author)) {
@@ -70,6 +71,7 @@ export function rulesTier(input: RulesInput): RulesOutcome {
   }
 
   const word = folded.replace(/[^\p{L}]/gu, "");
+
   if (!/\s/.test(folded.trim()) && PRAISE_WORDS.has(word))
     return { outcome: "resolved", label: "praise", rule: "single_word_praise" };
 

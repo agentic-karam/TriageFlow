@@ -7,6 +7,7 @@ import { loadEnv } from "./platform/env/env.js";
 
 const env = loadEnv(process.env);
 const redis = createClient({ url: env.REDIS_URL });
+
 await redis.connect();
 
 const app = new Hono().route("/", healthRoutes).route(

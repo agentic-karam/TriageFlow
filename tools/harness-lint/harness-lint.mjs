@@ -14,8 +14,10 @@ const field = (fm, name) => new RegExp(`^${name}:\\s*(.+)$`, "m").exec(fm)?.[1];
 export function lintHarness(root) {
   const problems = [];
   const claude = join(root, ".claude");
+
   for (const file of files(join(claude, "agents"))) {
     const fm = frontMatter(readFileSync(join(claude, "agents", file), "utf8"));
+
     for (const name of ["name", "description", "model", "tools"])
       if (!field(fm, name)) problems.push(`agents/${file}: missing ${name}`);
     for (const skill of (field(fm, "skills") ?? "")
@@ -30,22 +32,31 @@ export function lintHarness(root) {
       problems.push(`rules/${file}: missing paths`);
 
   const settingsText = readFileSync(join(claude, "settings.json"), "utf8");
+
   for (const [, hook] of settingsText.matchAll(/\.claude\/hooks\/([\w.-]+)/g))
     if (!existsSync(join(claude, "hooks", hook))) problems.push(`settings.json: hook ${hook} does not exist`);
+
   const deny = JSON.parse(settingsText).permissions?.deny ?? [];
+
   for (const path of MUST_DENY)
     if (!deny.some((rule) => rule.startsWith(`Edit(./${path}`)))
       problems.push(`settings.json: the deny list no longer covers ${path}`);
+
   if (!existsSync(join(claude, "hooks", "hooks.test.mjs"))) problems.push("hooks: hooks.test.mjs is missing");
 
   const lines = readFileSync(join(root, "CLAUDE.md"), "utf8").split("\n").length - 1;
+
   if (lines > 200) problems.push(`CLAUDE.md has ${lines} lines; the limit is 200`);
+
   return problems;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const problems = lintHarness(fileURLToPath(new URL("../..", import.meta.url)));
+
   for (const p of problems) console.error(`harness: ${p}`);
+
   if (problems.length) process.exit(1);
+
   console.log("harness: agents, rules, hooks, deny list and CLAUDE.md are consistent");
 }

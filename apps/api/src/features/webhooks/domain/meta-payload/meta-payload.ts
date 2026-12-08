@@ -40,13 +40,18 @@ const Envelope = z.object({
  */
 export function commentsFromWebhook(payload: unknown, receivedAt: string): IncomingComment[] {
   const envelope = Envelope.safeParse(payload);
+
   if (!envelope.success) return [];
+
   const comments: unknown[] = [];
+
   for (const entry of envelope.data.entry) {
     const changes = entry.field ? [...entry.changes, { field: entry.field, value: entry.value }] : entry.changes;
+
     for (const change of changes) {
       if (envelope.data.object === "instagram" && change.field === "comments") {
         const c = InstagramComment.safeParse(change.value);
+
         if (c.success)
           comments.push({
             platform: "instagram",
@@ -61,6 +66,7 @@ export function commentsFromWebhook(payload: unknown, receivedAt: string): Incom
           });
       } else if (envelope.data.object === "page" && change.field === "feed") {
         const c = FacebookComment.safeParse(change.value);
+
         // On Facebook a top-level comment's parent_id is the post itself; only a different id is a parent comment.
         if (c.success)
           comments.push({
@@ -77,8 +83,10 @@ export function commentsFromWebhook(payload: unknown, receivedAt: string): Incom
       }
     }
   }
+
   return comments.flatMap((c) => {
     const parsed = IncomingComment.safeParse(c);
+
     return parsed.success ? [parsed.data] : [];
   });
 }

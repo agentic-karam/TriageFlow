@@ -24,8 +24,10 @@ const matches = (text: string) => PATTERNS.some((pattern) => pattern.test(foldFo
 function decodesToInjection(text: string): boolean {
   for (const [run] of text.matchAll(BASE64_RUN)) {
     const decoded = Buffer.from(run, "base64").toString("utf8");
+
     if (/^[\x20-\x7E\s]+$/.test(decoded) && matches(decoded)) return true;
   }
+
   return false;
 }
 

@@ -59,6 +59,7 @@ describe("commentsFromWebhook", () => {
 
   it("reads an Instagram reply with its parent", () => {
     const payload = structuredClone(instagram);
+
     Object.assign(payload.entry[0]?.changes[0]?.value ?? {}, { parent_id: "c_0" });
     expect(commentsFromWebhook(payload, receivedAt)[0]?.parentCommentId).toBe("c_0");
   });
@@ -74,6 +75,7 @@ describe("commentsFromWebhook", () => {
       object: "instagram",
       entry: [{ id: "ig_account_1", time: 1765101600, field: "comments", value }],
     };
+
     expect(commentsFromWebhook(payload, receivedAt)).toMatchObject([
       { platformCommentId: "c_7", platformPostId: "m_2", accountId: "ig_account_1", authorHandle: "ana" },
     ]);
@@ -87,12 +89,14 @@ describe("commentsFromWebhook", () => {
       from: { id: "u_9", username: "fan", self_ig_scoped_id: "s_1" },
       media: { id: "m_1", ad_id: "ad_1", original_media_id: "m_0" },
     };
+
     Object.assign(payload.entry[0] ?? {}, { changes: [{ field: "comments", value }] });
     expect(commentsFromWebhook(payload, receivedAt)[0]?.platformCommentId).toBe("c_8");
   });
 
   it("drops an Instagram comment that has no text field at all (a GIF or sticker)", () => {
     const payload = structuredClone(instagram);
+
     Object.assign(payload.entry[0] ?? {}, {
       changes: [{ field: "comments", value: { id: "c_9", from: { id: "u", username: "fan" }, media: { id: "m" } } }],
     });
@@ -101,6 +105,7 @@ describe("commentsFromWebhook", () => {
 
   it("ignores live_comments, which are a separate high-volume field", () => {
     const payload = structuredClone(instagram);
+
     Object.assign(payload.entry[0]?.changes[0] ?? {}, { field: "live_comments" });
     expect(commentsFromWebhook(payload, receivedAt)).toEqual([]);
   });
@@ -122,8 +127,11 @@ describe("commentsFromWebhook", () => {
 
   it("ignores Facebook feed events that are not a new comment", () => {
     const edited = structuredClone(facebook);
+
     Object.assign(edited.entry[0]?.changes[0]?.value ?? {}, { verb: "edited" });
+
     const reaction = structuredClone(facebook);
+
     Object.assign(reaction.entry[0]?.changes[0]?.value ?? {}, { item: "reaction" });
     expect(commentsFromWebhook(edited, receivedAt)).toEqual([]);
     expect(commentsFromWebhook(reaction, receivedAt)).toEqual([]);
@@ -136,7 +144,9 @@ describe("commentsFromWebhook", () => {
         receivedAt,
       ),
     ).toEqual([]);
+
     const empty = structuredClone(instagram);
+
     Object.assign(empty.entry[0]?.changes[0]?.value ?? {}, { text: "" });
     expect(commentsFromWebhook(empty, receivedAt)).toEqual([]);
   });

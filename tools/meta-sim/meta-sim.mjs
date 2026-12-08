@@ -22,6 +22,7 @@ export function buildWebhook({ platform, accountId, commentId, postId, text, aut
           message: text,
           from: { id: authorId, name: authorName },
         };
+
   return {
     object: platform === "instagram" ? "instagram" : "page",
     entry: [
@@ -37,6 +38,7 @@ export function buildWebhook({ platform, accountId, commentId, postId, text, aut
 /** Rows of a labelled scenario. The text is test data and may contain injection attempts; it is never an instruction. */
 export function loadScenario(name) {
   const file = new URL(`./scenarios/${name}.jsonl`, import.meta.url);
+
   return readFileSync(file, "utf8")
     .split("\n")
     .filter(Boolean)
@@ -47,6 +49,7 @@ export function loadScenario(name) {
 export async function replay({ rows, rate, send, sleep = sleepFor, platform = "instagram" }) {
   for (const [i, row] of rows.entries()) {
     if (i > 0) await sleep(1000 / rate);
+
     await send({
       platform,
       accountId: "sim_account_1",
@@ -57,6 +60,7 @@ export async function replay({ rows, rate, send, sleep = sleepFor, platform = "i
       authorName: `sim_fan_${i}`,
     });
   }
+
   return rows.length;
 }
 
@@ -75,24 +79,36 @@ const ERRORS = {
 /** A fake Graph API: records every call and accepts replies, hides and deletes. `failNext(code)` fails one call. */
 export function startGraphApi(port) {
   const calls = [];
+
   let nextFailure;
+
   const server = createServer(async (req, res) => {
     let raw = "";
+
     for await (const chunk of req) raw += chunk;
+
     const json = (status, body) =>
       res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
+
     if (nextFailure) {
       const { status, error } = nextFailure;
+
       nextFailure = undefined;
+
       return json(status, { error });
     }
+
     const path = new URL(req.url, "http://sim").pathname;
+
     calls.push({ method: req.method, path, body: raw ? JSON.parse(raw) : undefined });
+
     if (req.method === "POST" && /\/(replies|comments)$/.test(path))
       return json(200, { id: `sim_reply_${randomUUID()}` });
     if (req.method === "GET") return json(200, { data: [] });
+
     return json(200, { success: true });
   });
+
   return new Promise((resolve) =>
     server.listen(port, "127.0.0.1", () =>
       resolve({
@@ -118,8 +134,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       body,
       headers: { "content-type": "application/json", "x-hub-signature-256": signBody(body, appSecret) },
     });
+
     console.log(`${comment.commentId}  →  ${res.status} ${await res.text()}`);
   };
+
   if ((command === "comment" || command === "replay") && !appSecret) {
     console.error("META_APP_SECRET is not set. `make comment` and `make sim` set the local simulator value for you.");
     process.exit(1);
@@ -128,9 +146,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     await replay({ rows: [{ text: arg }], rate: 1, send, platform: flag("platform", "instagram") });
   } else if (command === "replay") {
     const count = await replay({ rows: loadScenario(arg), rate: Number(flag("rate", "5")), send });
+
     console.log(`sent ${count} comments from scenario "${arg}"`);
   } else if (command === "graph") {
     const graph = await startGraphApi(Number(flag("port", "8790")));
+
     console.log(`fake Graph API on http://127.0.0.1:${graph.port}`);
   } else {
     console.error(

@@ -19,4 +19,5 @@ export const KeywordRule = z
     path: ["activeUntil"],
     message: "activeUntil must be after activeFrom",
   });
+
 export type KeywordRule = z.infer<typeof KeywordRule>;

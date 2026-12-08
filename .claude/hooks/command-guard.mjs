@@ -15,7 +15,9 @@ const RULES = [
 
 export function decide({ tool_name, tool_input }) {
   if (tool_name !== "Bash") return undefined;
+
   const command = tool_input?.command ?? "";
+
   return RULES.find(([pattern]) => pattern.test(command))?.[1];
 }
 

@@ -14,6 +14,7 @@ describe("normalizeText", () => {
 
   it("caps the length without cutting an emoji in half", () => {
     const out = normalizeText("😀".repeat(MAX_MODEL_INPUT_CHARS + 50));
+
     expect([...out]).toHaveLength(MAX_MODEL_INPUT_CHARS);
     expect(out.endsWith("😀")).toBe(true);
   });

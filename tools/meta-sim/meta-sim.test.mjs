@@ -13,10 +13,12 @@ test("an Instagram webhook has the shape the api parses, and a Facebook one diff
     authorId: "u1",
     authorName: "fan",
   });
+
   assert.deepEqual(ig.entry[0].changes[0], {
     field: "comments",
     value: { id: "c1", text: "hi", from: { id: "u1", username: "fan" }, media: { id: "m1" } },
   });
+
   const fb = buildWebhook({
     platform: "facebook",
     accountId: "page",
@@ -26,6 +28,7 @@ test("an Instagram webhook has the shape the api parses, and a Facebook one diff
     authorId: "u1",
     authorName: "Sam",
   });
+
   assert.equal(fb.object, "page");
   assert.deepEqual(fb.entry[0].changes[0].value, {
     item: "comment",
@@ -44,9 +47,12 @@ test("the signature is HMAC-SHA256 of the exact body, in Meta's header format", 
 
 test("every scenario line has a known label and text", () => {
   const rows = loadScenario("mixed");
+
   assert.ok(rows.length >= 10);
+
   for (const row of rows)
     assert.match(row.label, /^(praise|question|feedback|neutral|spam|toxic|threat|crisis|sensitive)$/);
+
   assert.ok(rows.some((row) => row.injection));
 });
 
@@ -59,13 +65,16 @@ test("replay sends every row once, with unique comment ids, paced by the rate", 
     send: async (c) => sent.push(c),
     sleep: async (ms) => waits.push(ms),
   });
+
   assert.equal(count, 3);
   assert.equal(new Set(sent.map((c) => c.commentId)).size, 3);
   assert.deepEqual(waits, [250, 250]);
 });
 
 const graph = await startGraphApi(0);
+
 after(() => graph.close());
+
 const call = (method, path, body) =>
   fetch(`http://127.0.0.1:${graph.port}${path}`, {
     method,
@@ -74,6 +83,7 @@ const call = (method, path, body) =>
 
 test("the fake Graph API records replies and hides, and returns an id for a reply", async () => {
   const reply = await call("POST", "/c_1/replies", { message: "thanks!" });
+
   assert.equal(reply.status, 200);
   assert.match((await reply.json()).id, /^sim_reply_/);
   assert.equal((await call("POST", "/c_2", { hide: true })).status, 200);
@@ -89,7 +99,9 @@ test("the fake Graph API records replies and hides, and returns an id for a repl
 
 test("failures can be injected for the next call only", async () => {
   graph.failNext(429);
+
   const limited = await call("POST", "/c_3/replies", { message: "x" });
+
   assert.equal(limited.status, 429);
   assert.equal((await limited.json()).error.code, 4);
   assert.equal((await call("POST", "/c_3/replies", { message: "x" })).status, 200);

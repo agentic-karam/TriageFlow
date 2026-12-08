@@ -24,6 +24,7 @@ it("only the first claim of a key succeeds, until it is released", async () => {
 
 it("ten simultaneous claims of one key produce exactly one winner", async () => {
   const results = await Promise.all(Array.from({ length: 10 }, () => store.claim("instagram:race")));
+
   expect(results.filter(Boolean)).toHaveLength(1);
 });
 

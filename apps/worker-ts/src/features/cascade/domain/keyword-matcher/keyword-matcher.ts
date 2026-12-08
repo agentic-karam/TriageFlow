@@ -17,8 +17,10 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function contains(foldedText: string, keyword: string): boolean {
   const folded = foldForMatching(normalizeText(keyword));
+
   if (folded === "") return false;
   if (NO_WORD_SPACES.test(folded)) return foldedText.includes(folded);
+
   return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(folded)}(?![\\p{L}\\p{N}])`, "u").test(foldedText);
 }
 
@@ -32,18 +34,27 @@ export function matchKeywordRule(
   context: { postId: string; now: Date },
 ): string | undefined {
   const foldedText = foldForMatching(normalizeText(text));
+
   let best: { id: string; scoped: boolean; length: number } | undefined;
+
   for (const rule of rules) {
     if (!rule.enabled) continue;
     if (rule.activeFrom && context.now < rule.activeFrom) continue;
     if (rule.activeUntil && context.now > rule.activeUntil) continue;
+
     const scoped = rule.postIds.length > 0;
+
     if (scoped && !rule.postIds.includes(context.postId)) continue;
+
     const length = Math.max(0, ...rule.keywords.filter((k) => contains(foldedText, k)).map((k) => k.trim().length));
+
     if (length === 0) continue;
+
     const better =
       !best || (scoped !== best.scoped ? scoped : length !== best.length ? length > best.length : rule.id < best.id);
+
     if (better) best = { id: rule.id, scoped, length };
   }
+
   return best?.id;
 }

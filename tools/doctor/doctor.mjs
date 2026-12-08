@@ -19,6 +19,7 @@ function checkTcp(port, timeoutMs) {
       socket.destroy();
       resolve(reason);
     };
+
     socket.once("connect", () => done());
     socket.once("timeout", () => done("timed out"));
     socket.once("error", (e) => done(e.code ?? e.message));
@@ -28,6 +29,7 @@ function checkTcp(port, timeoutMs) {
 async function checkHttp(url, timeoutMs) {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+
     return res.ok ? undefined : `HTTP ${res.status}`;
   } catch (e) {
     return e.cause?.code ?? e.name;
@@ -39,6 +41,7 @@ export function checkServices(services = SERVICES, timeoutMs = 2000) {
   return Promise.all(
     services.map(async ({ name, tcp, http }) => {
       const reason = await (tcp ? checkTcp(tcp, timeoutMs) : checkHttp(http, timeoutMs));
+
       return reason ? { name, ok: false, reason } : { name, ok: true };
     }),
   );
@@ -46,8 +49,11 @@ export function checkServices(services = SERVICES, timeoutMs = 2000) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const results = await checkServices();
+
   for (const r of results) console.log(`${r.ok ? "ok  " : "DOWN"}  ${r.name}${r.ok ? "" : `  (${r.reason})`}`);
+
   const down = results.filter((r) => !r.ok).length;
+
   console.log(
     down ? `${down} of ${results.length} services are not reachable: run 'make dev'` : "all services healthy",
   );
