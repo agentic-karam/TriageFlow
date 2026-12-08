@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "preserve",
+    "lib": ["dom", "dom.iterable", "ES2023"],
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["app", "src", "next.config.ts"]
+}

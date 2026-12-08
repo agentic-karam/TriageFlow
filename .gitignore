@@ -1,2 +1,16 @@
 .claude/settings.local.json
 .claude/memory/signals.jsonl
+node_modules/
+.turbo/
+.next/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
