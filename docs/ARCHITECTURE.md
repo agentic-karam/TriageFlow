@@ -580,7 +580,7 @@ Visual language is defined in [`DESIGN.md`](../DESIGN.md). This section covers s
 
 ### 13.1 Stack
 
-Carried over from `whooper-ui` so the look and component habits transfer directly: Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, `frosted-ui`, Framer Motion, Zustand for client state, TanStack Query for server state, Recharts, `sonner` toasts, React Hook Form + Zod, `lucide-react`. Added: `next-themes` for light and dark mode.
+Carried over from `whooper-ui` so the look and component habits transfer directly: Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, `frosted-ui`, Motion for React (the successor to Framer Motion), Zustand for client state, TanStack Query for server state, Recharts, `sonner` toasts, React Hook Form + Zod, `lucide-react`. Added: `next-themes` for light and dark mode, and selected React Bits effect components copied into `packages/ui` as source (ADR-0019; the list is in `docs/design/brand-theme.md` §5.6).
 
 ### 13.2 Routes
 

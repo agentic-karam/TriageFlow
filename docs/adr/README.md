@@ -59,3 +59,4 @@ Protected paths: `tools/structure-lint/**`, dependency-cruiser and import-linter
 | [0016](0016-secrets-and-environment.md) | Secrets and environment configuration | Accepted |
 | [0017](0017-auth-with-authjs.md) | Sign-in with Auth.js | Accepted |
 | [0018](0018-claude-via-anthropic-api.md) | Call Claude through the Anthropic API directly | Accepted |
+| [0019](0019-motion-and-effect-libraries.md) | Motion and effect libraries for the web app | Accepted |

@@ -142,6 +142,25 @@ A small soft light travels once around the border of the element that currently 
 
 Behind the main input on a page and behind the hero heading, a wide blurred shape in `--accent-glow` at about 20% opacity scales and fades gently on a 7 second loop. It gives the glass something to refract.
 
+### 5.6 How the effects are built
+
+Interface animation uses Motion for React. The signature effects start from React Bits components, copied into `packages/ui` as source and wrapped (ADR-0019). The owner singled out React Bits' Micro Slats background as close to the grid wanted.
+
+| Effect | Starting point | Notes |
+|---|---|---|
+| 5.1 Light field | **Micro Slats** (a wall of small slats that rolls like a sea with glinting crests). Alternatives to compare: Shape Grid (a drifting grid of shapes that lights up under the cursor) and Dot Grid (a springy dot grid with click shockwaves) | Recoloured to `--accent-glow` and steel; amplitude turned well down so it reads as light on metal, not waves. Pick one after trying all three on the Overview page |
+| 5.2 Cursor light | Built into Shape Grid or Dot Grid if one of those is chosen; otherwise a small layer of our own on the Micro Slats canvas. **Spotlight Card** for the edge light on cards | Off on touch devices and inside inputs |
+| 5.3 Cell loading | **Lattice Loader** (a status row with a wave of lit cells) for in-progress rows; **Decrypted Text** for values resolving; **Counter** for the roll-up of metric numbers | Loading placeholders for cards and thumbnails stay our own small canvas, drawn on the shared loop |
+| 5.4 Edge orbit | **Star Border** (a light that travels the outline of a button, pill, or card) | Restyled as a pale steel highlight; one on screen at a time |
+| 5.5 Breathing glow | Plain CSS keyframes | No library needed |
+| Entrances, tile hover, sidebar, tabs | Motion directly | `--ease-out`, the durations in §6 |
+| Activity river | Motion layout animations, with **Animated List** as the starting point for rows springing into view | Shared layout ids so a chip can expand into its row |
+| Overlays | **Glass Surface** for the command palette and assistant, if glass stays for overlays | Check it against the contrast rule |
+
+Not yet known: which of these components bring `gsap`, `three`, or `ogl` with them. The React Bits index lists those as dependencies some components use but does not say which. That is checked when each component is added, and a component that needs a heavy library loses to an equivalent that does not.
+
+Not adopted: effects that add colour or spectacle the theme rules out (sparks, electric borders, colourful shader backgrounds).
+
 ## 6. Motion
 
 | Token | Value | Use |
@@ -158,6 +177,7 @@ Behind the main input on a page and behind the hero heading, a wide blurred shap
 - **Tile hover:** rise 4 px, shadow deepens, over `--dur-base`.
 - **Sidebar collapse:** width over `--dur-base`; labels fade before the width finishes.
 - Only `transform` and `opacity` animate. Canvas effects run on one shared animation loop.
+- Implemented with Motion for React; the tokens above are exported as Motion transition presets from `packages/ui` so no component hard-codes a duration or curve.
 
 ## 7. Rules for the effects
 
