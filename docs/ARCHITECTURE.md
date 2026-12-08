@@ -49,7 +49,7 @@ These are ordered. When two conflict, the earlier one wins.
                 │ start / signal / query                    │ SSE (Redis pub/sub)
                 ▼                                           ▼
 ┌──────────────────────────────┐                 ┌──────────────────────────┐
-│ Temporal (GKE Autopilot)     │                 │ apps/web (Cloud Run)      │
+│ Temporal Cloud               │                 │ apps/web (Cloud Run)      │
 │  CommentWorkflow (per comment)│                 │ Next.js dashboard + chat  │
 │  AccountSyncWorkflow          │                 └──────────────────────────┘
 │  RetrainWorkflow (scheduled)  │
@@ -108,7 +108,7 @@ TriageFlow/
 │  └─ seed/                Seed scripts for local dev
 ├─ infra/
 │  ├─ terraform/           GCP infrastructure (modules + envs/staging, envs/prod)
-│  ├─ k8s/                 Helm values for Temporal and workers
+│  ├─ k8s/                 Helm values for the workers
 │  └─ docker/              Dockerfiles + docker-compose.dev.yml
 ├─ .github/workflows/      CI/CD (see §15)
 ├─ .claude/                Dev harness: agents, commands, hooks, rules, skills, memory (see §16)
@@ -237,6 +237,7 @@ Output: `resolved` with a label, or `unresolved`.
 
 Only comments the classifier could not resolve. Handles sarcasm, context dependence, reclaimed language, and identity-term false positives.
 
+- **Access:** the Anthropic API through one client module (ADR-0018).
 - **Model:** Claude Haiku tier by default. Escalate to Sonnet tier when Haiku's own reported confidence is low.
 - **Input:** the comment as a delimited data field, the post caption, the parent comment if it is a thread reply, the classifier's scores.
 - **Output:** structured output only, validated with Zod: `{label, confidence, rationale, identityTermPresent, safetyFlags[]}`. This call has no tools and cannot act.
@@ -584,7 +585,7 @@ Carried over from `whooper-ui` so the look and component habits transfer directl
 ### 13.2 Routes
 
 ```
-/                      Landing (marketing; aurora hero, live demo of a comment being triaged)
+/                      Landing (marketing; glowing glass hero, live demo of a comment being triaged)
 /login                 Sign in
 /onboarding            Connect accounts → pick autonomy preset → voice profile preview
 /(shell)/              Authenticated shell: sidebar + top bar + command palette
@@ -631,7 +632,7 @@ Carried over from `whooper-ui` so the look and component habits transfer directl
 
 ### 13.4 Authentication
 
-Auth.js v5 with Google and email magic-link sign-in, sessions in Postgres. TriageFlow login is separate from the Meta connection so a workspace can connect several Meta accounts and, later, have team members.
+Auth.js v5 with Google and email magic-link sign-in, sessions in Postgres (ADR-0017). TriageFlow login is separate from the Meta connection so a workspace can connect several Meta accounts and, later, have team members.
 
 ### 13.5 Live updates
 
@@ -668,9 +669,9 @@ Everything runs in one GCP project per environment (`triageflow-staging`, `triag
 |---|---|---|
 | `apps/web` | Cloud Run | Standalone Next.js output; min instances 1 in prod |
 | `apps/api` | Cloud Run | Webhooks + REST + SSE; concurrency tuned for SSE |
-| Temporal server | GKE Autopilot | Official Helm chart; see §20 for the Temporal Cloud alternative |
+| Orchestration | Temporal Cloud (outside GCP) | One namespace per environment; workers connect outbound; payloads encrypted before they leave (ADR-0006) |
 | `worker-ts`, `worker-ml` | GKE Autopilot | Long-polling workers; autoscaled on task-queue backlog |
-| Postgres | Cloud SQL for PostgreSQL | App database and Temporal persistence in separate instances; private IP; PITR |
+| Postgres | Cloud SQL for PostgreSQL | App database; private IP; PITR |
 | Redis | Memorystore for Redis | Standard tier (HA) in prod |
 | Model artifacts, eval reports | Cloud Storage | Versioned bucket |
 | Images | Artifact Registry | Vulnerability scanning on |
@@ -682,7 +683,7 @@ Everything runs in one GCP project per environment (`triageflow-staging`, `triag
 | CI identity | Workload Identity Federation | GitHub Actions authenticates without stored keys |
 | Scheduled infra jobs | Cloud Scheduler → Cloud Run jobs | Only for non-Temporal chores such as backups verification |
 
-Networking: one VPC; Cloud Run reaches Cloud SQL, Memorystore, and Temporal through Direct VPC egress; nothing but the load balancer is public.
+Networking: one VPC; Cloud Run reaches Cloud SQL and Memorystore through Direct VPC egress; workers and the API reach Temporal Cloud and the Anthropic API over TLS through Cloud NAT; nothing but the load balancer is public.
 
 ### 14.2 What Redis is for
 
@@ -729,6 +730,7 @@ One policy for every service (ADR-0016). The runbook for a leak is [`docs/runboo
 | Database credentials | `api`, `worker-ts`, `worker-ml` (read-only where possible) | Secret Manager; IAM database auth preferred | 90 days if passwords are used |
 | Redis auth | `api`, `worker-ts` | Secret Manager | 180 days |
 | Session and auth signing keys | `api`, `web` (server side only) | Secret Manager | 180 days, overlapping keys |
+| Temporal Cloud credentials | `worker-ts`, `worker-ml`, `api` | Secret Manager | 90 days |
 | Temporal payload codec key | `worker-ts`, `worker-ml`, codec endpoint | KMS-wrapped data key | Yearly; old keys kept for decryption |
 | KMS keys | Service accounts by role | Cloud KMS | Automatic rotation |
 
@@ -745,7 +747,7 @@ The committed version of this table is checked against Terraform; a service acco
 - Credentials travel in headers or request bodies, never in URLs or query strings.
 - Logs, traces, and error messages pass through a redactor; secrets and comment text are never logged.
 - Workflows and activities take references (an account id), not secrets. The activity that needs a token fetches and decrypts it and drops it when done.
-- Temporal payloads carry comment text, so they are encrypted with a payload codec.
+- Temporal payloads carry comment text and are stored by Temporal Cloud, so they are encrypted with a payload codec before leaving the worker. This ships with the first workflow.
 - Test fixtures use obviously fake values; recorded Meta responses are scrubbed before commit.
 
 **Agents.** An agent does not read, print, write, or work around a secret, and does not read `.env` files or credential stores. When a step needs one, it gives the person the exact command and waits. The credential-guard hook and `permissions.deny` rules for `Read(**/.env*)` and credential paths enforce this (§16.10).
@@ -1135,14 +1137,22 @@ Each milestone ends with something demonstrable.
 
 ---
 
-## 20. Open decisions
+## 20. Decisions log and open questions
+
+**Decided**
+
+| Question | Decision | Record |
+|---|---|---|
+| Where Temporal runs | Temporal Cloud | ADR-0006 |
+| Sign-in | Auth.js | ADR-0017 |
+| How the backend calls Claude | Anthropic API directly | ADR-0018 |
+| Accent | Graphite Stealth: brushed steel with a dim grey glow, no hue | `DESIGN.md` |
+
+**Still open**
 
 | # | Question | Default taken here | Why it is open |
 |---|---|---|---|
-| 1 | Temporal on GKE or Temporal Cloud | GKE, to keep everything on GCP | Self-hosting is real operational work; Temporal Cloud removes it at the price of one non-GCP dependency |
-| 2 | Auth provider | Auth.js | Identity Platform is the GCP-native option |
-| 3 | Claude access path | Anthropic API directly | Vertex AI would keep billing and networking inside GCP |
-| 4 | Accent colour | Carry over the orange from `whooper-ui` | TriageFlow may want its own brand colour; `DESIGN.md` isolates it to one token |
-| 5 | Praise handling | Reply | Some creators prefer a like only; the platform's API support for liking as the account needs confirming |
-| 6 | Comment text retention | 90 days | Depends on the privacy policy and Meta's platform terms |
-| 7 | Embeddings for the knowledge base | pgvector in Cloud SQL | Fine at this scale; revisit if the knowledge base grows |
+| 1 | Workers on GKE or Cloud Run | GKE Autopilot | With Temporal Cloud there is no Temporal server to host, so GKE exists only for two workers; decide when infrastructure is built |
+| 2 | Praise handling | Reply | Some creators prefer a like only; the platform's API support for liking as the account needs confirming |
+| 3 | Comment text retention | 90 days | Depends on the privacy policy and Meta's platform terms |
+| 4 | Embeddings for the knowledge base | pgvector in Cloud SQL | Fine at this scale; revisit if the knowledge base grows |

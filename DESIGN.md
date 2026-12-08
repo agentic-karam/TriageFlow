@@ -4,11 +4,13 @@
 
 ## Overview
 
-TriageFlow is a calm control room for a noisy comment section. The interface is a dark, near-black canvas (or a warm paper-white one in light mode) with frosted glass panels floating over a slow aurora glow. One warm accent marks the things the product did for you. Numbers count up, comments flow through a live river and settle into their outcome, and nothing demands attention unless it needs the creator.
+TriageFlow is a calm control room for a noisy comment section. The interface is dark brushed metal: a near-black canvas with frosted glass panels, steel-grey controls, and a dim cool glow behind the glass. In light mode it flips to dark graphite on platinum. The accent has no hue. The only strong colour on screen is status: green for replied, red for hidden, amber for needs you. Numbers count up, comments flow through a live river and settle into their outcome, and nothing demands attention unless it needs the creator.
 
-Personality: confident, quiet, fast. Motion explains what the system is doing; it never decorates for its own sake.
+Personality: confident, quiet, fast, understated. Motion explains what the system is doing; it never decorates for its own sake.
 
-One-line descriptor: near-black glass over a drifting ember aurora, a single orange accent, count-up metrics and a live comment river.
+One-line descriptor: graphite and brushed steel over near-black glass, a dim grey glow, no accent hue, status as the only colour.
+
+The theme is named **Graphite Stealth**.
 
 ## Colors
 
@@ -16,25 +18,29 @@ All colours are CSS custom properties on `:root` (light) and `.dark`. Components
 
 ### Brand & Accent
 
+The accent is metal, not a hue. In dark mode it is light steel on near-black; in light mode it is graphite on platinum.
+
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `--accent` | `#FA4616` | `#E23D10` | Primary actions, active nav, the "handled for you" highlight |
-| `--accent-hover` | `#FF5C2E` | `#C9340B` | Hover and pressed |
-| `--accent-soft` | `rgba(250,70,22,0.12)` | `rgba(226,61,16,0.10)` | Tinted fills behind accent icons and pills |
-| `--accent-glow` | `rgba(250,70,22,0.22)` | `rgba(226,61,16,0.14)` | Gradient borders, aurora, focus halo |
+| `--accent` | `#AEB6C2` | `#14171B` | Primary actions, active nav, links |
+| `--accent-hover` | `#C9D0DA` | `#2A2F36` | Hover and pressed |
+| `--accent-soft` | `rgba(174,182,194,0.11)` | `rgba(20,23,27,0.07)` | Fill behind the active nav item and accent icons |
+| `--accent-glow` | `#6F7B8C` | `#6F7B8C` | The glow behind the glass, gradient borders, focus halo |
+| `--accent-metal` | `linear-gradient(180deg, #FFFFFF 0%, #AEB6C2 42%, #888E97 100%)` | `linear-gradient(180deg, #555A61 0%, #14171B 50%, #07080A 100%)` | Primary button fill and the headline metric number |
+| `--text-on-accent` | `#101014` | `#FFFFFF` | Text on a primary button |
 
-The accent is one token family. Rebranding means changing these four values.
+The accent is one token family. Rebranding means changing these values.
 
 ### Surface
 
 | Token | Dark | Light |
 |---|---|---|
-| `--bg` | `#0A0A0A` | `#FAF9F7` |
-| `--bg-raised` | `#111111` | `#FFFFFF` |
-| `--bg-mid` | `#191919` | `#F3F1EE` |
-| `--bg-high` | `#222222` | `#EAE7E2` |
-| `--glass` | `rgba(255,255,255,0.03)` | `rgba(255,255,255,0.62)` |
-| `--glass-strong` | `rgba(13,13,18,0.80)` | `rgba(255,255,255,0.82)` |
+| `--bg` | `#06070A` | `#E9EBEF` |
+| `--bg-raised` | `#0D0F13` | `#FFFFFF` |
+| `--bg-mid` | `#14171B` | `#F1F2F5` |
+| `--bg-high` | `#1D2127` | `#DFE2E8` |
+| `--glass` | `rgba(255,255,255,0.045)` | `rgba(255,255,255,0.58)` |
+| `--glass-strong` | `rgba(16,16,22,0.62)` | `rgba(255,255,255,0.74)` |
 | `--glass-border` | `rgba(255,255,255,0.08)` | `rgba(17,17,17,0.08)` |
 | `--hairline` | `rgba(255,255,255,0.06)` | `rgba(17,17,17,0.06)` |
 
@@ -43,9 +49,8 @@ The accent is one token family. Rebranding means changing these four values.
 | Token | Dark | Light |
 |---|---|---|
 | `--text` | `#EEEEEE` | `#171717` |
-| `--text-secondary` | `#B4B4B4` | `#525252` |
-| `--text-muted` | `#7B7B7B` | `#8A8A8A` |
-| `--text-on-accent` | `#FFFFFF` | `#FFFFFF` |
+| `--text-secondary` | `#B4B4BB` | `#4B4B53` |
+| `--text-muted` | `#8C8C93` | `#63636B` |
 
 ### Semantic
 
@@ -53,16 +58,18 @@ Outcome colours are the vocabulary of the product. Each outcome always uses the 
 
 | Outcome | Token | Dark | Light | Icon |
 |---|---|---|---|---|
-| Replied | `--outcome-replied` | `#30A46C` | `#218358` | message-circle-reply |
-| Hidden | `--outcome-hidden` | `#E54D2E` | `#CE2C31` | eye-off |
-| Needs you | `--outcome-hold` | `#FFB224` | `#AD5700` | hand |
-| No action | `--outcome-none` | `#7B7B7B` | `#8A8A8A` | minus-circle |
-| In progress | `--outcome-progress` | `#3E9EFF` | `#0B68CB` | loader |
-| Failed | `--outcome-failed` | `#E5484D` | `#CE2C31` | alert-triangle |
+| Replied | `--outcome-replied` | `#3DD68C` | `#1B7550` | message-circle-reply |
+| Hidden | `--outcome-hidden` | `#FF6369` | `#C02228` | eye-off |
+| Needs you | `--outcome-hold` | `#FFB224` | `#9A4D00` | hand |
+| No action | `--outcome-none` | `#8C8C93` | `#63636B` | minus-circle |
+| In progress | `--outcome-progress` | `#3E9EFF` | `#0B5FBF` | loader |
+| Failed | `--outcome-failed` | `#E5484D` | `#C02228` | alert-triangle |
 
 Category hues for charts (praise, question, feedback, spam, toxic) come from a separate five-step categorical scale defined in `packages/ui/tokens/chart.ts`, checked for distinguishability in both themes and for colour-vision deficiency. Outcome colour is never the only signal: every pill carries an icon and a text label.
 
-Contrast: body text and interactive text must meet WCAG AA in both themes. This is verified by axe in CI, not assumed from the table.
+Contrast: body text and interactive text must meet WCAG AA (4.5:1) in both themes. The values above were computed against `--bg` when the theme was chosen: every text, accent, and outcome colour is at least 4.75:1 on its background, and button text is at least 4.97:1 across the whole metal gradient. Text on glass over the glow is not covered by that calculation, so axe in CI remains the check that counts.
+
+Because the accent has no hue, a primary action stands out by brightness and by its metal finish, not by colour. Never rely on a grey control being noticed next to a status colour: give primary actions size and position as well.
 
 ## Typography
 
@@ -130,18 +137,20 @@ Depth comes from translucency and blur, not drop shadows.
 
 | Level | Treatment | Use |
 |---|---|---|
-| 0 | `--bg` with the aurora behind | Page |
+| 0 | `--bg` with the glow behind | Page |
 | 1 | `--glass` + `backdrop-blur-xl` + 1 px `--glass-border` | Standard panels, list containers |
 | 2 | Gradient-border glass (below) | Metric cards, hero panels, the needs-you card |
 | 3 | `--glass-strong` + `backdrop-blur-2xl` + soft shadow | Drawers, popovers, command palette, the assistant |
 
-**Gradient-border glass (the signature surface).** An outer wrapper with 1 px padding carries a 135° gradient from a light edge through near-transparent to `--accent-glow`; the inner surface is `--glass-strong` with `backdrop-blur-xl`. This is the `GlassPanel` from `whooper-ui`, with its hardcoded colours replaced by tokens so it works in both themes.
+**Gradient-border glass (the signature surface).** An outer wrapper with 1 px padding carries a 135° gradient from a bright metal edge through near-transparent to `--accent-glow`; the inner surface is `--glass-strong` with `backdrop-blur-xl`. This is the `GlassPanel` from `whooper-ui`, with its hardcoded colours replaced by tokens so it works in both themes.
 
-Light-mode glass needs help to read as glass: a slightly stronger border, a faint shadow (`0 1px 2px rgba(17,17,17,0.04), 0 8px 24px rgba(17,17,17,0.06)`), and the aurora at lower opacity behind it.
+Light-mode glass needs help to read as glass: a slightly stronger border, a faint shadow (`0 1px 2px rgba(17,17,17,0.04), 0 8px 24px rgba(17,17,17,0.06)`), and the glow at lower opacity behind it.
 
 ### Decorative Depth
 
-- **Aurora:** two or three large blurred radial gradients in accent and a cool counter-hue, drifting on an 18 s alternate loop (the `landing-aurora-drift` pattern). Full strength on landing and onboarding; about a third of that behind the dashboard.
+- **Glow:** two or three large blurred radial gradients in `--accent-glow` and a pale steel sheen, drifting on an 18 s alternate loop. They read as light on metal, not as colour. Full strength on landing and onboarding; about a third of that behind the dashboard.
+- **Grid:** a faint 32 px hairline grid, masked to fade out from the top-right, behind the glass.
+- **Edge light:** panels carry a 1 px top inset highlight, like a machined edge.
 - **Grain:** an optional 2–3% noise overlay to stop banding on large gradients.
 
 ## Shapes
@@ -164,7 +173,7 @@ Avatars are circles. Post thumbnails are rounded squares. Platform badges (Insta
 
 ### Buttons
 
-- **Primary:** solid `--accent`, white text, `--radius-sm`, subtle inner highlight; hover lifts 1 px and shifts to `--accent-hover`; press scales to 0.98.
+- **Primary:** `--accent-metal` fill, `--text-on-accent` text, `--radius-sm`, a bright 1 px top inset highlight and a soft `--accent-glow` halo; hover lifts 1 px and brightens; press scales to 0.98.
 - **Secondary:** glass level 1 with border; hover raises border opacity.
 - **Ghost:** text only; hover shows `--glass`.
 - **Destructive:** `--outcome-hidden` text on glass; solid on confirm.
@@ -179,7 +188,7 @@ Avatars are circles. Post thumbnails are rounded squares. Platform badges (Insta
 
 ### Inputs & Forms
 
-`frosted-ui` text fields and selects, with the focus ring in `--accent` (2 px, 2 px offset) and invalid state in `--outcome-hidden`, as configured in `whooper-ui`. Forms validate with Zod and show errors inline beneath the field.
+`frosted-ui` text fields and selects, with the focus ring in `--accent` (2 px, 2 px offset) with an `--accent-glow` halo and invalid state in `--outcome-hidden`, as configured in `whooper-ui`. Forms validate with Zod and show errors inline beneath the field.
 
 ### Navigation
 
@@ -215,7 +224,7 @@ Avatars are circles. Post thumbnails are rounded squares. Platform badges (Insta
 - Page transitions cross-fade content with a 4 px rise; the shell never animates.
 - Theme switching cross-fades colours over 200 ms using the View Transitions API where available.
 - Animate only `transform` and `opacity`. Blur surfaces do not animate their blur radius.
-- `prefers-reduced-motion`: the river becomes a simple list that updates in place, counters jump to their value, the aurora is static. This mirrors the reduced-motion block in `whooper-ui`.
+- `prefers-reduced-motion`: the river becomes a simple list that updates in place, counters jump to their value, the glow is static. This mirrors the reduced-motion block in `whooper-ui`.
 
 ## Do's and Don'ts
 
@@ -224,16 +233,17 @@ Avatars are circles. Post thumbnails are rounded squares. Platform badges (Insta
 - Use tokens for every colour, radius, and duration.
 - Build and review every component in both themes, in Storybook, before it ships.
 - Pair every outcome colour with its icon and label.
-- Keep one accent. Let outcome colours carry meaning and the accent carry brand.
+- Keep the accent hueless. Let outcome colours be the only colour, and let metal, glow, and brightness carry the brand.
 - Use motion to show cause and effect: a comment came in, this is what happened to it.
 - Offer Undo on every action that changes something public.
 
 ### Don't
 
 - Don't stack glass on glass more than two levels deep; blur compounds and text contrast suffers.
-- Don't put body text directly on the aurora without a glass surface beneath it.
+- Don't put body text directly on the glow without a glass surface beneath it.
 - Don't use drop shadows for elevation in dark mode.
 - Don't animate layout properties or run more than one attention-seeking animation at a time.
-- Don't use the accent colour for errors or the hidden outcome, even though both are warm.
+- Don't introduce a coloured accent, gradient, or tinted glow. A hue anywhere but status breaks the theme.
+- Don't make the metal gradient loud: no mirror chrome, no rainbow reflections.
 - Don't hide information behind hover alone.
 - Don't use raw hex values, `bg-white/…`, or `text-white` in components; those are what broke theme support in the source patterns.
