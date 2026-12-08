@@ -65,3 +65,4 @@ Protected paths: `tools/structure-lint/**`, import-linter config, `packages/cont
 | [0022](0022-accessibility-wcag-2-1-aa.md) | Accessibility: WCAG 2.1 AA, enforced on every change | Accepted |
 | [0023](0023-latest-stable-dependencies.md) | Dependencies stay on the latest stable version | Accepted |
 | [0024](0024-visual-evidence-on-every-pull-request.md) | Every pull request shows the change: a screenshot and a recording | Accepted |
+| [0025](0025-database-schema-conventions.md) | Database schema conventions and the first migration | Accepted |
