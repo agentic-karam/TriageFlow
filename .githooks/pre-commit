@@ -1,0 +1,12 @@
+#!/bin/sh
+# Fast checks on what is about to be committed. Installed by `make setup` (git config core.hooksPath .githooks).
+set -e
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$files" ] && exit 0
+if echo "$files" | grep -qE '(^|/)(node_modules|\.next|\.turbo|dist)/|(^|/)\.env($|\.)' && ! echo "$files" | grep -qx '.env.example'; then
+  echo "pre-commit: build output, installed packages or an env file is staged. Unstage it." >&2
+  exit 1
+fi
+pnpm exec biome check --staged --no-errors-on-unmatched
+node tools/structure-lint/structure-lint.mjs
+if command -v gitleaks >/dev/null 2>&1; then gitleaks protect --staged --redact --no-banner; fi

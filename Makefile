@@ -6,6 +6,7 @@ setup: ## once per checkout: dependencies and the shared-memory path
 	corepack enable
 	pnpm install --frozen-lockfile
 	cd apps/worker-ml && uv sync
+	git config core.hooksPath .githooks
 	@test -f .claude/settings.local.json || printf '{\n  "autoMemoryDirectory": "%s"\n}\n' "$(CURDIR)/.claude/memory" > .claude/settings.local.json
 
 dev: ## local services, then every app with hot reload (spec §16.1)
