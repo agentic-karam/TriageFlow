@@ -1,6 +1,9 @@
-.PHONY: setup dev down lint typecheck test test-integration structure check doctor
+.PHONY: setup dev down comment sim lint typecheck test test-integration structure check doctor
 
 COMPOSE := docker compose -f infra/docker/docker-compose.dev.yml
+
+# Local development only. These are shared simulator values, not secrets: the real ones live in Secret Manager (ADR-0016).
+LOCAL_ENV := REDIS_URL=redis://127.0.0.1:6379 META_APP_SECRET=local-simulator-only-not-a-secret META_VERIFY_TOKEN=local-simulator-only-not-a-secret
 
 setup: ## once per checkout: dependencies and the shared-memory path
 	corepack enable
@@ -11,7 +14,13 @@ setup: ## once per checkout: dependencies and the shared-memory path
 
 dev: ## local services, then every app with hot reload (spec §16.1)
 	$(COMPOSE) up -d --wait
-	pnpm turbo run dev
+	$(LOCAL_ENV) pnpm turbo run dev
+
+comment: ## send one comment through the local pipeline: make comment TEXT="..."
+	@$(LOCAL_ENV) node tools/meta-sim/meta-sim.mjs comment "$(TEXT)"
+
+sim: ## replay a labelled scenario: make sim SCENARIO=mixed RATE=5
+	@$(LOCAL_ENV) node tools/meta-sim/meta-sim.mjs replay $(or $(SCENARIO),mixed) --rate $(or $(RATE),5)
 
 down: ## stop local services; data is kept
 	$(COMPOSE) down
