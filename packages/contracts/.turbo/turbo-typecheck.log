@@ -1,4 +1,0 @@
-
-> @triageflow/contracts@0.0.0 typecheck /home/claude/triageflow/packages/contracts
-> tsc -p tsconfig.json
-

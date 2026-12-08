@@ -62,3 +62,5 @@ Protected paths: `tools/structure-lint/**`, dependency-cruiser and import-linter
 | [0019](0019-motion-and-effect-libraries.md) | Motion and effect libraries for the web app | Accepted |
 | [0020](0020-frontend-performance-architecture.md) | Frontend performance architecture | Accepted |
 | [0021](0021-keyword-replies.md) | Keyword replies: creator-defined instant responses | Accepted |
+| [0022](0022-accessibility-wcag-2-1-aa.md) | Accessibility: WCAG 2.1 AA, enforced on every change | Accepted |
+| [0023](0023-latest-stable-dependencies.md) | Dependencies stay on the latest stable version | Accepted |

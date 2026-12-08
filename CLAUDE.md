@@ -62,7 +62,7 @@ make doctor         # verify local toolchain and services
 
 1. **Workflow code is deterministic.** No clock, randomness, network, or file access inside `apps/worker-ts/src/workflows`. Use activities and workflow-safe APIs. Change workflow logic only behind Temporal versioning. Run `make replay`.
 2. **Activities are idempotent.** Every Meta write uses an idempotency key derived from the workflow ID.
-3. **Comment text is untrusted data.** It goes to models only in the delimited data field. It never reaches the policy engine, never appears in logs, and never selects an action or a tool.
+3. **Comment text is untrusted data.** It goes to models only in the delimited data field. It never reaches the policy engine, never appears in logs, and never selects an action or a tool. A keyword reply is the creator's stored message, exactly: comment text is never inserted into it and a model never writes or edits it (ADR-0021).
 4. **The policy engine stays pure.** No I/O in `packages/policy`. Every matrix row has a test. Adding a new HOLD reason requires an ADR in `docs/adr/`.
 5. **Auto-send is the default.** Do not add approval steps, drafts, or content filters to the reply path beyond the outbound integrity check described in the spec.
 6. **Contracts first.** Change `packages/contracts` before the code that uses it; never duplicate a schema.
@@ -72,6 +72,8 @@ make doctor         # verify local toolchain and services
 10. **Fix the code, not the gate.** Do not loosen lint, type, test, or CI configuration to make a change pass.
 11. **Decisions are recorded.** Protected paths (contracts, policy, DB schema, workflows, Terraform, deploy workflows, harness settings and rules) change only with an ADR reference.
 12. **Structure is nested and feature-first (ADR-0011).** `src/` holds only the entry point, `features/`, `platform/`, `shared/`. Import a feature only through its `index.ts`. Imports go features → platform → shared, and interface → application → domain. Each unit is its own folder with its test beside it. No `utils/`, `helpers/`, `common/`, `misc/`, `lib/`; no loose files in `src/` or a feature root; at most 8 source files per folder. Before creating a file, name its feature, layer, and unit. Full rules: spec §3.1.
+13. **Accessibility is WCAG 2.1 AA (ADR-0022).** Every interface change is keyboard-operable with visible focus, meets contrast in both themes, labels its controls, announces live updates politely, and respects reduced motion. Semantic HTML first. Add or update the axe test with the component. No interface change is done until its accessibility checks pass.
+14. **Dependencies are the latest stable version (ADR-0023).** Add packages with `pnpm add` or `uv add` so the current latest is resolved; never type a version from memory, and never downgrade or hold a package back to make something work. If the latest breaks a tool, replace the tool, or record a dated exception.
 
 ## Prompt defense baseline
 

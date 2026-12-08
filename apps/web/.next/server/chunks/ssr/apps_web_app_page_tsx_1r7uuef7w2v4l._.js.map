@@ -1,9 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../../../apps/web/app/page.tsx"],"sourcesContent":["export default function HomePage() {\n  return (\n    <main>\n      <h1>TriageFlow</h1>\n      <p>The dashboard is not built yet.</p>\n    </main>\n  );\n}\n"],"names":["HomePage"],"mappings":"kCAAe,SAASA,EACtB,MACE,CAAA,EAAA,EAAA,IAAA,EAAC,OAAA,WACC,CAAA,EAAA,EAAA,GAAA,EAAC,KAAA,UAAG,eACJ,CAAA,EAAA,EAAA,GAAA,EAAC,IAAA,UAAE,sCAGT"}},
-    {"offset": {"line": 0, "column": 225}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
-    {"offset": {"line": 0, "column": 232}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
-    {"offset": {"line": 0, "column": 260}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
-}

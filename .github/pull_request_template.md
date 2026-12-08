@@ -38,6 +38,7 @@ Depth scales with the change: a one-line fix needs two sentences; a new workflow
 - P3 Integration:
 - P4 End to end (screenshots, both themes):
 - P5 Outcome review:
+- Accessibility (WCAG 2.1 AA; interface changes, else "not owed"): axe result, keyboard-only flow, screen-reader pass if a milestone:
 
 ## Review
 

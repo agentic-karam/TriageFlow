@@ -20,7 +20,7 @@ The dashboard is live and visually rich: a canvas background that reacts to the 
    - **Data worker:** aggregates and downsamples series for charts (bucketing by time, largest-triangle downsampling to the pixels available), and computes rollups for the Insights page.
    - **Search worker:** builds and queries the in-memory index behind inbox filtering and the command palette.
    Workers are created lazily, on the first route that needs them. Messages are typed with the shared contracts; large numeric arrays are passed as transferable buffers, not copied.
-2. **Zustand is the state manager.** One store per feature, sliced, with selector subscriptions so a component re-renders only for the fields it reads. Live data from the stream worker is applied to the store in one batched update per frame. TanStack Query remains only as the request cache for fetched pages (pagination, retries, invalidation); it holds no live state.
+2. **TanStack Query owns server data; Zustand owns interface and live state.** Every API read and mutation goes through TanStack Query, with optimistic updates on every creator-visible mutation (update the cache at once, roll back on error, reconcile on settle, idempotency key on each). Zustand holds interface state and the high-frequency live slices (activity river, animating counters, connection status), one sliced store per feature with selector subscriptions. Live batches from the stream worker patch the query cache and the Zustand slices in the same tick, and an event that echoes our own optimistic mutation confirms it instead of applying twice.
 3. **SSE for everything streamed.** One event stream per workspace carries outcome events, counter updates, and hold-queue changes. The assistant's replies stream over SSE as well. Streams resume with `Last-Event-ID`, send heartbeats, and reconnect with backoff. No WebSockets.
 4. **Render on the server first.** React Server Components and streaming with Suspense deliver the shell and first data without client JavaScript for static parts; client components are the interactive islands. Heavy client code (effects, charts, the assistant) is split per route and loaded on demand.
 5. **Never render what is not visible.** Long lists are virtualised; off-screen sections use `content-visibility`; canvases and loops pause when hidden or off screen.
@@ -34,12 +34,14 @@ The dashboard is live and visually rich: a canvas background that reacts to the 
 | Workers + batched Zustand + SSE + server-first rendering (chosen) | Keeps input responsive under load; each technique targets a named cost | More moving parts; worker code is harder to debug |
 | Everything on the main thread, optimise when slow | Simplest start | The live stream, canvas, and charts collide by design; retrofitting workers later is a rewrite of data flow |
 | WebSockets for live data | Two-way | The stream is one-way; SSE reconnects and resumes natively and passes through HTTP infrastructure |
-| A heavier state library with built-in sync | Batteries included | More concepts than the app needs; Zustand with selectors covers it |
+| Zustand alone for server data too | One tool | Rebuilds caching, pagination, retries, and optimistic rollback by hand |
+| A heavier state library with built-in sync | Batteries included | More concepts than the app needs |
 | Canvas or WebGL charts for everything | Fast at any size | Loses accessibility and theming of SVG charts; downsampling in a worker removes the need at our sizes |
 
 ## Consequences
 
-- Data flow has one shape: server → SSE → stream worker → batched store update → selective re-render. Components never talk to the event stream directly.
+- Data flow has one shape: server → SSE → stream worker → one batched update of the query cache and live store → selective re-render. Components never talk to the event stream directly.
+- Optimistic updates make the interface feel instant, at the cost of a rollback path for every mutation; each mutation is tested for success, failure with rollback, and the echoed live event.
 - Charts receive at most a few points per horizontal pixel, whatever the date range.
 - `OffscreenCanvas` is required for the render worker; where it is unavailable the light field falls back to a static image.
 - A shared worker (one connection for all open tabs) is a later optimisation, not part of the first build, because support differs across browsers.
