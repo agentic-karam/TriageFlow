@@ -1,0 +1,23 @@
+name: adr-check
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  adr-check:
+    name: decision records
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: node tools/adr/adr.mjs check
+      - name: protected paths cite an ADR
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.txt"
+          node tools/adr/adr.mjs protected "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}" --text-file "$RUNNER_TEMP/body.txt"
