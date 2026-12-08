@@ -11,7 +11,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test && node --test \"tools/**/*.test.mjs\"",
     "structure": "node tools/structure-lint/structure-lint.mjs",
-    "deps:fresh": "pnpm outdated -r",
+    "deps:fresh": "node tools/deps-fresh/deps-fresh.mjs",
     "build": "turbo run build"
   },
   "devDependencies": {
