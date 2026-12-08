@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Every pull request explains itself (spec §16.8, §16.11, ADR-0024, ADR-0026). Usage: pr-body-check.mjs <file with the body>
+// Every pull request explains itself (spec §16.8, §16.11, ADR-0024, ADR-0026, ADR-0027). Usage: pr-body-check.mjs <file with the body>
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -41,8 +41,19 @@ export function checkBody(body) {
   }
 
   const evidence = section(body, "Evidence");
-  if (evidence && !/!\[[^\]]*\]\([^)]+\)/.test(evidence) && !/not owed:\s*\S/i.test(evidence))
-    problems.push('Evidence needs a screenshot and a recording of the feature, or "not owed: <reason>" (ADR-0024)');
+  if (evidence) {
+    const lines = evidence.split("\n");
+    const hasMedia = /!\[[^\]]*\]\([^)]+\)/.test(evidence);
+    const mediaNotOwed = lines.some((line) => /screenshot|recording/i.test(line) && /not owed:\s*\S/i.test(line));
+    if (!hasMedia && !mediaNotOwed)
+      problems.push(
+        'Evidence needs a screenshot and a recording of the feature, or "not owed: <reason>" on that line (ADR-0024)',
+      );
+    if (!lines.some((line) => /Documentation consulted[^:]*:\s*\S/i.test(line)))
+      problems.push(
+        'Evidence needs a "Documentation consulted:" line naming the official docs read and their version, or "not owed: <reason>" (ADR-0027)',
+      );
+  }
   return problems;
 }
 

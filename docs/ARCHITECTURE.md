@@ -915,7 +915,7 @@ The committed version of this table is checked against Terraform; a service acco
 | `deploy-migrations.yml` | Merge to main touching `packages/db/migrations` | Runs migrations as their own step, before any service that needs them |
 | `retrain-report.yml` | Manual, or called by RetrainWorkflow | Publishes the weekly model report to `docs/eval/` via PR |
 | `adr-check.yml` | Pull request | Requires an ADR reference on protected paths; validates ADR numbering, index, and status |
-| `pr-body-check.yml` | Pull request, and on every edit of the body | Requires complete Why, Solution, Decisions, How it works, Evidence, Review and Risk sections. Decisions lists each choice with the option rejected and why (ADR-0026); Evidence carries a screenshot and recording (ADR-0024) |
+| `pr-body-check.yml` | Pull request, and on every edit of the body | Requires complete Why, Solution, Decisions, How it works, Evidence, Review and Risk sections. Decisions lists each choice with the option rejected and why (ADR-0026); Evidence carries a screenshot and recording (ADR-0024) and names the official documentation read (ADR-0027) |
 | `harness.yml` | Pull request | Hook tests, harness lint, memory budgets and index consistency, protected-path coverage (§16.10) |
 | `harness-audit.yml` | Weekly, manual | Runs the harness audit and appends to the scorecard |
 
