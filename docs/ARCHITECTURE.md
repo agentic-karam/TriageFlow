@@ -771,6 +771,7 @@ The table is illustrative; the real list is computed from the dependency graph (
 
 - `main` is protected: required checks, linear history, at least one review, no direct pushes. CODEOWNERS requires the owner's review on protected harness paths.
 - Conventional Commits, enforced by commitlint; release notes generated from them.
+- **Commit authorship.** The author of every commit is the person who owns the work, never an agent or bot. An agent that wrote the change appears only as a `Co-Authored-By:` trailer. In a local session the developer's own git identity is already the author. In a cloud or CI agent session, where the git identity is a bot, the session sets `author.name` and `author.email` from `.claude/owner` before committing; the committer (and its signature) may remain the session's. Enforced three ways: `make setup` and the SessionStart hook set and check the author identity; a `commit-msg` git hook rejects a commit whose author email is a bot address or that carries a session trailer without a `Co-Authored-By:` line; the `commits` job in `ci.yml` applies the same check to every commit in a pull request.
 - Images are built once per service and promoted; production never rebuilds.
 - Only affected services deploy. No job deploys everything.
 - Database migrations are expand-then-contract and run before the deploy that needs them.
@@ -851,7 +852,7 @@ General code review is `ponytail-review`, not a separate agent.
 
 | Event | Hook | Effect |
 |---|---|---|
-| SessionStart | Context | Prints the ADRs governing recently changed paths, and reports if shared memory is not set up (`make setup`) |
+| SessionStart | Context | Prints the ADRs governing recently changed paths; reports if shared memory is not set up (`make setup`); in a session whose git identity is a bot, sets the commit author from `.claude/owner` |
 | PreToolUse (Bash) | Command guard | Blocks destructive commands, `--no-verify`, and anything touching production |
 | PreToolUse (Edit, Write, Bash) | Harness protection | Blocks writes to the protected paths by any route (§16.10), and edits that weaken existing lint, type, or CI configuration |
 | PreToolUse (Read, Bash) | Credential guard | Refuses to read credential files or print secrets into the conversation |

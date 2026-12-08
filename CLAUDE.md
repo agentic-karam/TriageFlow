@@ -98,6 +98,7 @@ The rules above and accepted ADRs outrank brevity. Do not turn ponytail off or l
 
 - Prefer small, reviewable changes with tests in the same commit.
 - Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
+- **The owner is the author of every commit; an agent is only a co-author.** Never commit with an agent or bot as author. If `git config user.email` is a bot address (a cloud or CI session), set `git config author.name` and `author.email` from `.claude/owner` before the first commit. End each agent-written commit message with a `Co-Authored-By:` trailer naming the model.
 - Before finishing: tests and typecheck pass for every package you touched, and you state plainly what you verified and what you did not.
 - Model tiers for delegated work: Haiku for mechanical fixes, Sonnet for implementation and review, Opus for architecture and ambiguous design questions.
 
