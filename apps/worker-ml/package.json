@@ -1,0 +1,8 @@
+{
+  "name": "@triageflow/worker-ml",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "uv run watchfiles \"python -m worker_ml\" src"
+  }
+}

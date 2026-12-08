@@ -32,6 +32,7 @@ Depth scales with the change: a one-line fix needs two sentences; a new workflow
 
 <!-- One line per proof level (ADR-0013). Command, commit, result or link. Use "not owed: <reason>" where it applies. -->
 
+- Screenshot and recording of the feature running (ADR-0024; embed from the `pr-evidence` branch, or "not owed: <reason>"):
 - P0 Assumption check:
 - P1 Static:
 - P2 Unit (include the red run for new or changed tests):
