@@ -7,11 +7,14 @@
     "dev": "tsx watch src/main.ts",
     "start": "tsx src/main.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run --exclude \"**/*.integration.test.ts\"",
+    "test:integration": "vitest run integration"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@triageflow/contracts": "workspace:*",
-    "hono": "^4.13.23"
+    "hono": "^4.13.23",
+    "redis": "^6.4.0",
+    "zod": "^4.6.7"
   }
 }

@@ -28,8 +28,9 @@ test:
 	pnpm test
 	cd apps/worker-ml && uv run pytest -q
 
-test-integration: ## needs the local Postgres from 'make dev'
+test-integration: ## needs the local Postgres and Redis from 'make dev'
 	pnpm --filter @triageflow/db test:integration
+	pnpm --filter @triageflow/api test:integration
 
 structure: ## folder structure and import boundaries (ADR-0011)
 	pnpm structure

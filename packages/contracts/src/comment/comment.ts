@@ -10,6 +10,7 @@ export const IncomingComment = z.object({
   platformPostId: z.string().min(1),
   parentCommentId: z.string().min(1).optional(),
   accountId: z.string().min(1),
+  authorPlatformId: z.string().min(1),
   authorHandle: z.string().min(1),
   text: z.string().min(1).max(8000),
   receivedAt: z.iso.datetime(),

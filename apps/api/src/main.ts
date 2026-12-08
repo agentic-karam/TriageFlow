@@ -1,9 +1,24 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { createClient } from "redis";
 import { healthRoutes } from "./features/health/index.js";
+import { redisIntakeStore, webhookRoutes } from "./features/webhooks/index.js";
+import { loadEnv } from "./platform/env/env.js";
 
-const app = new Hono().route("/", healthRoutes);
+const env = loadEnv(process.env);
+const redis = createClient({ url: env.REDIS_URL });
+await redis.connect();
 
-// shortcut: PORT is read directly here, move it to the app's env module when the first real variable arrives (ADR-0016)
-const port = Number(process.env.PORT ?? 8080);
-serve({ fetch: app.fetch, port }, () => console.log(`api listening on :${port}`));
+const app = new Hono().route("/", healthRoutes).route(
+  "/",
+  webhookRoutes({
+    appSecret: env.META_APP_SECRET,
+    verifyToken: env.META_VERIFY_TOKEN,
+    store: redisIntakeStore(redis),
+    // shortcut: logs ids only until the Temporal client is wired in with CommentWorkflow (ticket 19). Never log comment text.
+    startCommentWorkflow: async (comment) =>
+      console.log(`comment accepted: ${comment.platform}:${comment.platformCommentId} account=${comment.accountId}`),
+  }),
+);
+
+serve({ fetch: app.fetch, port: env.PORT }, () => console.log(`api listening on :${env.PORT}`));

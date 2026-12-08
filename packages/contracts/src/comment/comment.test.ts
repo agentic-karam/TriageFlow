@@ -6,6 +6,7 @@ const valid = {
   platformCommentId: "17900000000000001",
   platformPostId: "17800000000000001",
   accountId: "acc_1",
+  authorPlatformId: "u_1",
   authorHandle: "someone",
   text: "Where did you get that lamp?",
   receivedAt: "2026-12-07T20:00:00.000Z",
