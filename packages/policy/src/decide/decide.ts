@@ -45,9 +45,11 @@ const PROTECTED: readonly Label[] = ["threat", "crisis", "sensitive"];
 function chosenAction(label: Label, settings: PolicySettings): Action {
   const override = settings.overrides[label];
   const action = override && ALLOWED_OVERRIDES[label].includes(override) ? override : DEFAULTS[label];
+
   if (settings.preset === "cautious" && (label === "question" || label === "feedback") && action === "REPLY")
     return "HOLD";
   if (settings.preset === "moderate_only" && action === "REPLY") return "NONE";
+
   return action;
 }
 
@@ -74,5 +76,6 @@ export function decide({
 
   if (action === "HOLD") return { action, hold: "creator_setting" };
   if (action === "REPLY") return { action, replySource: "generated" };
+
   return { action };
 }

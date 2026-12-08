@@ -35,6 +35,7 @@ describe("matchKeywordRule", () => {
 
   it("a rule scoped to this post beats an account-wide rule", () => {
     const rules = [rule("wide", ["link"]), rule("scoped", ["link"], { postIds: ["p1"] })];
+
     expect(match("link", rules)).toBe("scoped");
   });
 
@@ -44,6 +45,7 @@ describe("matchKeywordRule", () => {
 
   it("at the same scope the longest keyword wins, whatever the order of the rules", () => {
     const rules = [rule("short", ["price"]), rule("long", ["price list"])];
+
     expect(match("send the price list", rules)).toBe("long");
     expect(match("send the price list", [...rules].reverse())).toBe("long");
   });

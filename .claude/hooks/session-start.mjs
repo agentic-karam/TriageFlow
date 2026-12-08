@@ -7,12 +7,18 @@ import { fileURLToPath } from "node:url";
 /** @returns {{messages: string[], author?: {name: string, email: string}}} */
 export function plan({ hasLocalSettings, gitEmail, authorEmail, ownerFile }) {
   const messages = [];
+
   if (!hasLocalSettings) messages.push("Shared memory is not set up for this checkout: run `make setup`.");
+
   const bot = /\[bot\]@|noreply@anthropic\.com|^claude@/i.test(gitEmail ?? "");
+
   if (!bot || authorEmail) return { messages };
+
   // .claude/owner holds one line: Name <email>
   const [, name, email] = /^\s*(.+?)\s*<([^>]+)>\s*$/m.exec(ownerFile ?? "") ?? [];
+
   if (!name || !email) return { messages: [...messages, "The git identity is a bot and .claude/owner has no name and email: do not commit until the owner is set as author."] };
+
   return { messages: [...messages, `Commit author set to the owner (${name}); you are a co-author only.`], author: { name, email } };
 }
 
@@ -33,10 +39,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       authorEmail: git("config", "author.email"),
       ownerFile: existsSync(owner) ? readFileSync(owner, "utf8") : "",
     });
+
     if (result.author) {
       git("config", "author.name", result.author.name);
       git("config", "author.email", result.author.email);
     }
+
     for (const message of result.messages) console.log(message);
   } catch {}
 }

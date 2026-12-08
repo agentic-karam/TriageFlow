@@ -12,4 +12,5 @@ export const Label = z.enum([
   "crisis",
   "sensitive",
 ]);
+
 export type Label = z.infer<typeof Label>;

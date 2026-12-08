@@ -16,6 +16,7 @@ const body = (over = {}) => {
     Risk: "Low.",
     ...over,
   };
+
   return Object.entries(sections)
     .map(([name, text]) => `## ${name}\n\n${text}\n`)
     .join("\n");
@@ -51,6 +52,7 @@ test("Decisions needs at least one decision with what was rejected and why, or a
 
 test("Evidence needs a screenshot and recording, or says why it is not owed", () => {
   const docs = "- Documentation consulted: not owed: no external interface";
+
   assert.match(checkBody(body({ Evidence: `${docs}\n- P2 Unit: 24 pass` })).join(), /screenshot and a recording/);
   assert.deepEqual(
     checkBody(body({ Evidence: `${docs}\n- Screenshot and recording: not owed: documentation only` })),
@@ -60,6 +62,7 @@ test("Evidence needs a screenshot and recording, or says why it is not owed", ()
 
 test("Evidence needs a line saying which official documentation was read, or why none was owed", () => {
   const media = "- Screenshot and recording: ![recording](https://example.test/r.gif)";
+
   assert.match(checkBody(body({ Evidence: `${media}\n- P2 Unit: 24 pass` })).join(), /Documentation consulted/);
   assert.match(checkBody(body({ Evidence: `${media}\n- Documentation consulted:` })).join(), /Documentation consulted/);
   assert.deepEqual(
@@ -72,6 +75,7 @@ test("Evidence needs a line saying which official documentation was read, or why
 
 test("the repository's own template names every required section", () => {
   const template = readFileSync(new URL("../../.github/pull_request_template.md", import.meta.url), "utf8");
+
   assert.deepEqual(
     checkBody(template).filter((p) => p.includes("missing")),
     [],

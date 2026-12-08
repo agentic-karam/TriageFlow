@@ -6,8 +6,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "lint": "biome check .",
-    "format": "biome check --write .",
+    "lint": "biome check . && node tools/statement-spacing/statement-spacing.mjs",
+    "format": "biome check --write . && node tools/statement-spacing/statement-spacing.mjs --fix",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test && node --test \"tools/**/*.test.mjs\" \".claude/hooks/*.test.mjs\"",
     "structure": "node tools/structure-lint/structure-lint.mjs",
@@ -17,6 +17,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@types/node": "^26.6.11",
+    "oxc-parser": "^0.161.0",
     "tsx": "^4.23.15",
     "turbo": "^2.11.14",
     "typescript": "^7.0.2",

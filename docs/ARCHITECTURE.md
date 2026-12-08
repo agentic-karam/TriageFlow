@@ -902,7 +902,7 @@ The committed version of this table is checked against Terraform; a service acco
 
 | File | Trigger | What it does |
 |---|---|---|
-| `ci.yml` | Pull request, push to main | Turborepo-filtered: lint (ESLint, Biome formatting), typecheck, unit tests (Vitest) for changed JS packages; `ruff`, `mypy`, `pytest` for Python; folder-structure and import-boundary checks (`structure-lint`, `import-linter`); the `deps-fresh` dependency check; the token contrast test. Remote cache on |
+| `ci.yml` | Pull request, push to main | Turborepo-filtered: lint (Biome, and the statement-spacing rule of ADR-0028), typecheck, unit tests (Vitest) for changed JS packages; `ruff`, `mypy`, `pytest` for Python; folder-structure and import-boundary checks (`structure-lint`, `import-linter`); the `deps-fresh` dependency check; the token contrast test. Remote cache on |
 | `temporal-replay.yml` | PR touching `apps/worker-ts/src/workflows/**` | Replays recorded workflow histories against the new code to catch non-determinism |
 | `contracts.yml` | PR touching `packages/contracts` or `db` | Schema compatibility check; migration dry-run against a throwaway Postgres |
 | `eval-gate.yml` | PR touching `ml/**`, `packages/prompts/**`, `packages/policy/**` | Runs the benchmark on a fixed sample and the injection suite; posts the metric diff as a PR comment; fails on a gate violation |

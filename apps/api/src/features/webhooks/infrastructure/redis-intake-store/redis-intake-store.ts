@@ -20,6 +20,7 @@ export function redisIntakeStore(redis: IntakeRedis): IntakeStore {
     release: async (key) => void (await redis.del(`webhook:seen:${key}`)),
     countComment: async (accountId, day) => {
       const key = `usage:${accountId}:${day}:comments`;
+
       await redis.incr(key);
       await redis.expire(key, COUNTER_TTL_SECONDS);
     },

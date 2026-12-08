@@ -13,7 +13,9 @@ const BANNED_BELOW = { domain: 3, application: 2, infrastructure: 1, interface: 
 function sources(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     if (e.name.startsWith(".") || e.name === "node_modules") return [];
+
     const p = join(dir, e.name);
+
     return e.isDirectory() ? sources(p) : SOURCE.test(e.name) ? [p] : [];
   });
 }
@@ -21,13 +23,16 @@ function sources(dir) {
 function resolveImport(from, spec) {
   const base = resolve(dirname(from), spec.replace(/\.(js|jsx|mjs)$/, ""));
   const candidates = [`${base}.ts`, `${base}.tsx`, `${base}.mts`, join(base, "index.ts"), resolve(dirname(from), spec)];
+
   return candidates.find((c) => existsSync(c) && statSync(c).isFile());
 }
 
 // "features/a/domain/d/d.ts" -> { area: "features", feature: "a", layer: "domain", door: false }
 function place(src, file) {
   const [area, feature, third] = relative(src, file).split(sep);
+
   if (area !== "features") return { area };
+
   return { area, feature, layer: LAYERS.includes(third) ? third : undefined, door: third === "index.ts" };
 }
 
@@ -49,32 +54,46 @@ function check(from, to) {
 /** @returns {{rule: string, path: string, message: string}[]} */
 export function lintImports(root) {
   const src = join(root, "src");
+
   if (!existsSync(src)) return [];
+
   const out = [];
   const graph = new Map();
+
   for (const file of sources(src)) {
     const edges = [];
+
     for (const [, spec] of readFileSync(file, "utf8").replace(COMMENT, "").matchAll(IMPORT)) {
       const target = resolveImport(file, spec);
+
       if (!target?.startsWith(src + sep)) continue;
+
       edges.push(target);
+
       const found = check(place(src, file), place(src, target));
+
       if (found) out.push({ rule: found[0], path: relative(root, file), message: `${found[1]} (${spec})` });
     }
+
     graph.set(file, edges);
   }
 
   const state = new Map(); // 1 = on the current path, 2 = finished
   const visit = (file, path) => {
     state.set(file, 1);
+
     for (const next of graph.get(file) ?? []) {
       if (state.get(next) === 1) {
         const loop = [...path.slice(path.indexOf(next)), next].map((f) => relative(src, f)).join(" -> ");
+
         out.push({ rule: "cycle", path: relative(root, next), message: `import cycle: ${loop}` });
       } else if (!state.has(next)) visit(next, [...path, next]);
     }
+
     state.set(file, 2);
   };
+
   for (const file of graph.keys()) if (!state.has(file)) visit(file, [file]);
+
   return out;
 }

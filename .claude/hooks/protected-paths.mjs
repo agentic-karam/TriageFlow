@@ -25,13 +25,16 @@ const hit = (text) => PROTECTED.find((p) => text.includes(p));
 export function decide({ tool_name, tool_input = {} }) {
   if (tool_name === "Edit" || tool_name === "Write") {
     const path = hit(tool_input.file_path ?? "");
+
     return path ? MESSAGE(tool_input.file_path) : undefined;
   }
   if (tool_name === "Bash") {
     const command = tool_input.command ?? "";
     const path = hit(command);
+
     return path && WRITES.test(command) ? MESSAGE(path) : undefined;
   }
+
   return undefined;
 }
 

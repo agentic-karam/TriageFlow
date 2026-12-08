@@ -103,6 +103,7 @@ The rules above and accepted ADRs outrank brevity. Do not turn ponytail off or l
 ## Working style
 
 - Prefer small, reviewable changes with tests in the same commit.
+- **Spacing (ADR-0028).** One empty line between neighbouring statements of different kinds (`let`, `const`, `for`, `if`, a call, `return`); statements of the same kind may sit together. Write it that way from the start; `pnpm format` adds what you miss and `pnpm lint` fails without it.
 - Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
 - **The owner is the author of every commit; an agent is only a co-author.** Never commit with an agent or bot as author. If `git config user.email` is a bot address (a cloud or CI session), set `git config author.name` and `author.email` from `.claude/owner` before the first commit. End each agent-written commit message with a `Co-Authored-By:` trailer naming the model.
 - Before finishing: tests and typecheck pass for every package you touched, and you state plainly what you verified and what you did not.

@@ -47,6 +47,7 @@ describe("checkOutboundReply", () => {
 
   it("reports every reason once", () => {
     const result = check("You won the giveaway! Claim at https://evil.example and https://bad.example, mail a@b.co");
+
     expect(result).toEqual({ ok: false, reasons: ["url_not_whitelisted", "contact_detail", "unsupported_commitment"] });
   });
 });

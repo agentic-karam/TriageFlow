@@ -8,6 +8,7 @@ const migrationsFolder = fileURLToPath(new URL("../../migrations", import.meta.u
 /** Applies every pending migration. Safe to run again: applied migrations are skipped. */
 export async function applyMigrations(databaseUrl: string): Promise<void> {
   const sql = postgres(databaseUrl, { max: 1, onnotice: () => {} });
+
   try {
     await migrate(drizzle(sql), { migrationsFolder });
   } finally {

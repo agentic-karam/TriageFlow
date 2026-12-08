@@ -8,12 +8,16 @@ const Env = z.object({
   META_APP_SECRET: z.string().min(16),
   META_VERIFY_TOKEN: z.string().min(16),
 });
+
 export type Env = z.infer<typeof Env>;
 
 /** Throws with the names of the missing or invalid variables, never their values. */
 export function loadEnv(source: Record<string, string | undefined>): Env {
   const parsed = Env.safeParse(source);
+
   if (parsed.success) return parsed.data;
+
   const names = [...new Set(parsed.error.issues.map((issue) => issue.path.join(".")))].join(", ");
+
   throw new Error(`Invalid or missing environment variables: ${names}. See .env.example.`);
 }

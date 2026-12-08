@@ -65,6 +65,7 @@ describe("creator overrides", () => {
 describe("autonomy presets (spec §5.4)", () => {
   it("cautious holds questions and feedback, and leaves the rest of the matrix alone", () => {
     const settings: PolicySettings = { preset: "cautious", overrides: {} };
+
     expect(decide({ label: "question", safetyFlags: [], settings })).toEqual({
       action: "HOLD",
       hold: "creator_setting",
@@ -82,8 +83,10 @@ describe("autonomy presets (spec §5.4)", () => {
 
   it("moderate only never replies, still hides spam and toxic, and still holds what must be held", () => {
     const settings: PolicySettings = { preset: "moderate_only", overrides: { neutral: "REPLY" } };
+
     for (const label of ["praise", "question", "feedback", "neutral"] as const)
       expect(decide({ label, safetyFlags: [], settings })).toEqual({ action: "NONE" });
+
     expect(decide({ label: "spam", safetyFlags: [], settings })).toEqual({ action: "HIDE" });
     expect(decide({ label: "toxic", safetyFlags: [], settings })).toEqual({ action: "HIDE" });
     expect(decide({ label: "threat", safetyFlags: [], settings })).toEqual({ action: "HIDE", hold: "protected_label" });
@@ -95,6 +98,7 @@ describe("injection suspects (spec §7.2)", () => {
   it("are never replied to", () => {
     for (const label of ["praise", "question", "feedback"] as const)
       expect(decide({ label, safetyFlags: ["injection_suspect"], settings: autopilot })).toEqual({ action: "NONE" });
+
     expect(
       decide({ label: "sensitive", safetyFlags: ["injection_suspect"], settings: withOverride("sensitive", "REPLY") }),
     ).toEqual({

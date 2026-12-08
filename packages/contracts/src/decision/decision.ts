@@ -4,6 +4,7 @@ import { Label } from "../label/label.js";
 
 /** What settled the outcome: a cascade tier (spec §4), or a creator keyword rule (spec §4.6). */
 export const Tier = z.enum(["rules", "keyword", "classifier", "llm"]);
+
 export type Tier = z.infer<typeof Tier>;
 
 /** The audit record: one per comment (spec §12 `decisions`). It never carries comment text. */
@@ -27,4 +28,5 @@ export const Decision = z
     path: ["replySource"],
     message: "replySource is set exactly when the action is REPLY",
   });
+
 export type Decision = z.infer<typeof Decision>;

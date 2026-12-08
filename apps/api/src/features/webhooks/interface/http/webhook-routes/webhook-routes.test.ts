@@ -40,12 +40,14 @@ function app(startCommentWorkflow: (c: IncomingComment) => Promise<void> = async
       body: payload,
       headers: signature ? { "x-hub-signature-256": signature } : {},
     });
+
   return { routes, started, post };
 }
 
 it("answers Meta's subscription challenge only with the right verify token", async () => {
   const { routes } = app();
   const ok = await routes.request("/webhooks/meta?hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=12345");
+
   expect([ok.status, await ok.text()]).toEqual([200, "12345"]);
   expect(
     (await routes.request("/webhooks/meta?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=12345")).status,
@@ -55,6 +57,7 @@ it("answers Meta's subscription challenge only with the right verify token", asy
 it("accepts a signed delivery and starts a workflow for the comment", async () => {
   const { post, started } = app();
   const res = await post(body);
+
   expect([res.status, await res.json()]).toEqual([200, { accepted: 1, duplicates: 0 }]);
   expect(started[0]).toMatchObject({
     platformCommentId: "c_1",
@@ -65,6 +68,7 @@ it("accepts a signed delivery and starts a workflow for the comment", async () =
 
 it("rejects an unsigned or wrongly signed delivery before reading it", async () => {
   const { post, started } = app();
+
   expect((await post(body, "")).status).toBe(401);
   expect((await post(body, sign(`${body} `))).status).toBe(401);
   expect(started).toEqual([]);
@@ -72,6 +76,7 @@ it("rejects an unsigned or wrongly signed delivery before reading it", async () 
 
 it("acknowledges a repeated delivery without starting a second workflow", async () => {
   const { post, started } = app();
+
   await post(body);
   expect(await (await post(body)).json()).toEqual({ accepted: 0, duplicates: 1 });
   expect(started).toHaveLength(1);
@@ -83,6 +88,7 @@ it("acknowledges a signed payload it does not understand, so Meta does not retry
     object: "instagram",
     entry: [{ id: "a", changes: [{ field: "mentions", value: {} }] }],
   });
+
   expect(await (await post(unknown)).json()).toEqual({ accepted: 0, duplicates: 0 });
   expect((await post("not json")).status).toBe(400);
 });
@@ -91,5 +97,6 @@ it("answers 500 when the workflow cannot be started, so Meta retries", async () 
   const { post } = app(async () => {
     throw new Error("temporal unavailable");
   });
+
   expect((await post(body)).status).toBe(500);
 });

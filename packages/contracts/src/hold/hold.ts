@@ -9,9 +9,11 @@ export const HoldReason = z.enum([
   "creator_setting", // the creator set this label to HOLD
   "cannot_answer", // the reply agent would have to invent an answer
 ]);
+
 export type HoldReason = z.infer<typeof HoldReason>;
 
 export const HoldStatus = z.enum(["open", "resolved", "expired"]);
+
 export type HoldStatus = z.infer<typeof HoldStatus>;
 
 /** An item in the "Needs you" queue (spec §12 `holds`). */
@@ -31,4 +33,5 @@ export const Hold = z
     path: ["resolvedBy"],
     message: "resolvedBy and resolvedAt are set exactly when the hold is resolved",
   });
+
 export type Hold = z.infer<typeof Hold>;

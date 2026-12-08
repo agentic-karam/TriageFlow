@@ -8,6 +8,7 @@ const INVISIBLE = /[­​-‏‪-‮⁠-⁤⁦-⁩﻿]/g;
 export function normalizeText(text: string): string {
   const clean = text.normalize("NFKC").replace(INVISIBLE, "").replace(/\s+/g, " ").trim();
   const characters = [...clean];
+
   return characters.length > MAX_MODEL_INPUT_CHARS ? characters.slice(0, MAX_MODEL_INPUT_CHARS).join("") : clean;
 }
 

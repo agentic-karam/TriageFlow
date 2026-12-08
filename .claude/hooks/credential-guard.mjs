@@ -10,14 +10,19 @@ const HELP = "Give the owner the exact command to run instead, and wait (CLAUDE.
 
 export function decide({ tool_name, tool_input = {} }) {
   const path = tool_input.file_path ?? "";
+
   if (["Read", "Edit", "Write"].includes(tool_name) && SECRET_FILE.test(path)) return `${path} is an env file or credential store. ${HELP}`;
   if (tool_name === "Bash") {
     const command = tool_input.command ?? "";
+
     if (SECRET_FILE.test(command)) return `This command touches an env file or credential store. ${HELP}`;
     if (SECRET_STORE.test(command)) return `This command would print a secret into the conversation. ${HELP}`;
   }
+
   const written = `${tool_input.content ?? ""}${tool_input.new_string ?? ""}`;
+
   if (SECRET_VALUE.test(written)) return "This content contains something shaped like a credential. Secrets do not go in files (ADR-0016).";
+
   return undefined;
 }
 

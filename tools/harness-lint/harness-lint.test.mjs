@@ -8,12 +8,15 @@ import { lintHarness } from "./harness-lint.mjs";
 
 function repo(files) {
   const root = mkdtempSync(join(tmpdir(), "harness-"));
+
   for (const [path, body] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), body);
   }
+
   return root;
 }
+
 const agent = "---\nname: a\ndescription: d\nmodel: sonnet\ntools: Read\nskills: ponytail\n---\nbody\n";
 const settings = JSON.stringify({
   hooks: { PreToolUse: [{ hooks: [{ type: "command", command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/h.mjs"' }] }] },
@@ -35,6 +38,7 @@ test("a well-formed harness passes", () => {
 
 test("each kind of fault is reported", () => {
   const problems = (over) => lintHarness(repo({ ...good, ...over })).join("\n");
+
   assert.match(problems({ ".claude/agents/a.md": agent.replace("model: sonnet\n", "") }), /a\.md: missing model/);
   assert.match(
     problems({ ".claude/agents/a.md": agent.replace("skills: ponytail", "skills: nope") }),

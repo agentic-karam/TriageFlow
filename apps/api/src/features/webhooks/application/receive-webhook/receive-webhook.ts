@@ -20,17 +20,23 @@ export async function receiveComments(
   deps: ReceiveDeps,
 ): Promise<{ accepted: number; duplicates: number }> {
   let accepted = 0;
+
   for (const comment of comments) {
     const key = `${comment.platform}:${comment.platformCommentId}`;
+
     if (!(await deps.store.claim(key))) continue;
+
     try {
       await deps.startCommentWorkflow(comment);
     } catch (error) {
       await deps.store.release(key);
+
       throw error;
     }
+
     await deps.store.countComment(comment.accountId, comment.receivedAt.slice(0, 10));
     accepted++;
   }
+
   return { accepted, duplicates: comments.length - accepted };
 }

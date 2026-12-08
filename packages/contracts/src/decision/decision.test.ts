@@ -43,6 +43,7 @@ describe("Decision", () => {
 
   it("requires a reply source when, and only when, the action is REPLY", () => {
     const { replySource: _, ...withoutSource } = decision;
+
     expect(Decision.safeParse(withoutSource).success).toBe(false);
     expect(Decision.safeParse({ ...decision, action: "HIDE" }).success).toBe(false);
     expect(Decision.safeParse({ ...withoutSource, action: "HIDE" }).success).toBe(true);
@@ -62,6 +63,7 @@ describe("Hold", () => {
       status: "open",
       createdAt: "2026-12-07T10:00:00Z",
     };
+
     expect(Hold.safeParse(hold).success).toBe(true);
     expect(Hold.safeParse({ ...hold, status: "resolved" }).success).toBe(false);
     expect(
