@@ -66,3 +66,12 @@ it("a keyword rule needs a keyword and between one and five messages", async () 
   await expect(rule(["link"], ["1", "2", "3", "4", "5", "6"])).rejects.toThrow(/keyword_rules_message_variants/);
   await rule(["link"], ["Here you go"]);
 });
+
+it("a decision can be recorded as settled by a keyword rule", async () => {
+  const [comment] = await insertComment("kwd_1");
+  await sql`
+    insert into decisions (comment_id, tier_resolved, label, confidence, action, reply_source, policy_version, latency_ms)
+    values (${comment?.id}, 'keyword', 'question', 1, 'REPLY', 'keyword', 'p-1', 2)`;
+  const [row] = await sql`select tier_resolved, llm_calls from decisions where comment_id = ${comment?.id}`;
+  expect(row).toMatchObject({ tier_resolved: "keyword", llm_calls: 0 });
+});

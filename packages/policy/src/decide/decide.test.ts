@@ -10,9 +10,9 @@ const withOverride = (label: Label, action: Action): PolicySettings => ({
 
 describe("default matrix (spec §5.2), autopilot", () => {
   it.each([
-    ["praise", { action: "REPLY" }],
-    ["question", { action: "REPLY" }],
-    ["feedback", { action: "REPLY" }],
+    ["praise", { action: "REPLY", replySource: "generated" }],
+    ["question", { action: "REPLY", replySource: "generated" }],
+    ["feedback", { action: "REPLY", replySource: "generated" }],
     ["neutral", { action: "NONE" }],
     ["spam", { action: "HIDE" }],
     ["toxic", { action: "HIDE" }],
@@ -35,10 +35,10 @@ describe("creator overrides", () => {
     ["question", "HOLD", { action: "HOLD", hold: "creator_setting" }],
     ["question", "NONE", { action: "NONE" }],
     ["feedback", "HOLD", { action: "HOLD", hold: "creator_setting" }],
-    ["neutral", "REPLY", { action: "REPLY" }],
+    ["neutral", "REPLY", { action: "REPLY", replySource: "generated" }],
     ["spam", "NONE", { action: "NONE" }],
     ["toxic", "HOLD", { action: "HOLD", hold: "creator_setting" }],
-    ["sensitive", "REPLY", { action: "REPLY" }],
+    ["sensitive", "REPLY", { action: "REPLY", replySource: "generated" }],
   ] as const)("%s may become %s", (label, action, expected) => {
     expect(decide({ label, safetyFlags: [], settings: withOverride(label, action) })).toEqual(expected);
   });
@@ -73,7 +73,10 @@ describe("autonomy presets (spec §5.4)", () => {
       action: "HOLD",
       hold: "creator_setting",
     });
-    expect(decide({ label: "praise", safetyFlags: [], settings })).toEqual({ action: "REPLY" });
+    expect(decide({ label: "praise", safetyFlags: [], settings })).toEqual({
+      action: "REPLY",
+      replySource: "generated",
+    });
     expect(decide({ label: "spam", safetyFlags: [], settings })).toEqual({ action: "HIDE" });
   });
 
@@ -106,6 +109,65 @@ describe("injection suspects (spec §7.2)", () => {
     expect(decide({ label: "crisis", safetyFlags: ["injection_suspect"], settings: autopilot })).toEqual({
       action: "HOLD",
       hold: "protected_label",
+    });
+  });
+});
+
+describe("keyword replies (spec §4.6, ADR-0021)", () => {
+  const keyword = { keywordRuleId: "k_1", enabledKeywordRuleIds: ["k_1", "k_2"] };
+  const reply = { action: "REPLY", replySource: "keyword", keywordRuleId: "k_1" };
+
+  it.each(["praise", "question", "feedback", "neutral"] as const)(
+    "a matched rule replies with the stored message: %s",
+    (label) => {
+      expect(decide({ label, safetyFlags: [], settings: autopilot, ...keyword })).toEqual(reply);
+    },
+  );
+
+  it.each([
+    ["spam", { action: "HIDE" }],
+    ["toxic", { action: "HIDE" }],
+    ["threat", { action: "HIDE", hold: "protected_label" }],
+    ["crisis", { action: "HOLD", hold: "protected_label" }],
+    ["sensitive", { action: "HOLD", hold: "protected_label" }],
+  ] as const)("hides and protected holds outrank a keyword: %s", (label, expected) => {
+    expect(decide({ label, safetyFlags: [], settings: autopilot, ...keyword })).toEqual(expected);
+  });
+
+  it("the creator's explicit rule outranks their preset and a HOLD or NONE override", () => {
+    expect(
+      decide({ label: "question", safetyFlags: [], settings: { preset: "moderate_only", overrides: {} }, ...keyword }),
+    ).toEqual(reply);
+    expect(
+      decide({ label: "question", safetyFlags: [], settings: withOverride("question", "HOLD"), ...keyword }),
+    ).toEqual(reply);
+  });
+
+  it("an injection suspect still gets the stored message, which the comment cannot change", () => {
+    expect(decide({ label: "question", safetyFlags: ["injection_suspect"], settings: autopilot, ...keyword })).toEqual(
+      reply,
+    );
+  });
+
+  it("an id that is not one of the account's enabled rules is ignored", () => {
+    expect(
+      decide({
+        label: "question",
+        safetyFlags: [],
+        settings: autopilot,
+        keywordRuleId: "made_up",
+        enabledKeywordRuleIds: ["k_1"],
+      }),
+    ).toEqual({
+      action: "REPLY",
+      replySource: "generated",
+    });
+  });
+
+  it("a generated reply is marked as generated", () => {
+    expect(decide({ label: "praise", safetyFlags: [], settings: autopilot })).toEqual({
+      action: "REPLY",
+      replySource: "generated",
     });
   });
 });

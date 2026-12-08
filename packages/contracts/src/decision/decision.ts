@@ -2,8 +2,8 @@ import { z } from "zod";
 import { Action, ReplySource } from "../action/action.js";
 import { Label } from "../label/label.js";
 
-/** The cascade tier that settled the label (spec §4). */
-export const Tier = z.enum(["rules", "classifier", "llm"]);
+/** What settled the outcome: a cascade tier (spec §4), or a creator keyword rule (spec §4.6). */
+export const Tier = z.enum(["rules", "keyword", "classifier", "llm"]);
 export type Tier = z.infer<typeof Tier>;
 
 /** The audit record: one per comment (spec §12 `decisions`). It never carries comment text. */
