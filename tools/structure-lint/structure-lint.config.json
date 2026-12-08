@@ -4,6 +4,7 @@
     { "path": "apps/worker-ts", "kind": "app" },
     { "path": "apps/web", "kind": "app" },
     { "path": "apps/worker-ml", "kind": "package" },
-    { "path": "packages/contracts", "kind": "package" }
+    { "path": "packages/contracts", "kind": "package" },
+    { "path": "packages/db", "kind": "package" }
   ]
 }
