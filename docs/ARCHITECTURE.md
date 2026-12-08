@@ -200,7 +200,7 @@ The same shape applies elsewhere, with the layers each kind of code needs:
 
 | Check | Tool | Where it runs |
 |---|---|---|
-| Layer direction, public doors, no cycles, no orphans (TypeScript) | `dependency-cruiser` | `ci.yml`; Stop hook for touched packages |
+| Layer direction, public doors, no cycles (TypeScript) | `tools/structure-lint` (import scan) | `ci.yml`; Stop hook for touched packages |
 | The same contracts (Python) | `import-linter` | `ci.yml`; Stop hook |
 | File placement, banned folder names, folder size, single-file folders, tests beside units | `tools/structure-lint` | `ci.yml`; pre-commit; Stop hook |
 | Guidance before a file is created | PreToolUse hook on Write | Every agent session |
@@ -240,7 +240,7 @@ Only comments the classifier could not resolve. Handles sarcasm, context depende
 - **Access:** the Anthropic API through one client module (ADR-0018).
 - **Model:** Claude Haiku tier by default. Escalate to Sonnet tier when Haiku's own reported confidence is low.
 - **Input:** the comment as a delimited data field, the post caption, the parent comment if it is a thread reply, the classifier's scores.
-- **Output:** structured output only, validated with Zod: `{label, confidence, rationale, identityTermPresent, safetyFlags[]}`. This call has no tools and cannot act.
+- **Output:** structured output only, validated with Zod: `{label, confidence, rationale, identityTermPresent, safetyFlags[], keywordRuleId?}`. This call has no tools and cannot act. `keywordRuleId` selects one of the creator's keyword rules by id (§4.6); the model never writes that message.
 - **Prompt caching:** the system prompt and the per-creator policy block are cached.
 
 ### 4.4 Label set
@@ -265,6 +265,28 @@ Toxicity classifiers over-flag neutral comments that mention identity terms. Thr
 2. The benchmark reports false-positive rate separately for the identity-term subgroup (Civil Comments provides identity annotations).
 3. A model cannot be promoted if subgroup FPR regresses beyond a set tolerance (§9.3).
 
+### 4.6 Keyword replies (the instant path)
+
+A creator can attach a prepared message to a keyword (ADR-0021). A comment that contains the keyword gets that message, without any LLM call, as long as the classifier accepts the comment as safe.
+
+```
+comment → Tier 0 rules (blocklist, spam win) → keyword matcher → rule id?
+            │ no match                              │ match
+            ▼                                       ▼
+        normal cascade                    classifier safety check
+                                           │ accepted            │ not confident
+                                           ▼                     ▼
+                                  REPLY (source: keyword)    LLM tier, carrying the rule id;
+                                  creator's stored text,     it may select a rule by id,
+                                  zero model calls           never write the text
+```
+
+- **Matching:** whole words or phrases, ignoring case, accents, and surrounding punctuation or emoji. Post-scoped rules beat account-wide ones; then the longest keyword wins.
+- **Message:** the creator's stored text, exactly, with up to five rotating variants. Comment text is never inserted into it.
+- **Smart match:** per rule, the LLM tier may choose the rule for a comment that asks for the same thing in other words. It returns a rule id; the policy engine validates it and posts the stored text.
+- **Precedence:** holds (`threat`, `crisis`, `sensitive`), the blocklist, and spam all outrank a keyword match.
+- **Limits:** one reply per commenter per rule per 24 hours by default; the per-account reply rate limit applies; the humanising delay is skipped.
+
 ---
 
 ## 5. Action policy — creator-first
@@ -275,7 +297,7 @@ The policy engine (`packages/policy`) maps `(label, confidence, creatorSettings,
 
 | Action | Effect |
 |---|---|
-| `REPLY` | Generate and post a reply immediately |
+| `REPLY` | Post a reply immediately. Source `generated`: written by the reply agent. Source `keyword`: the creator's stored message for a matched keyword rule (§4.6) |
 | `HIDE` | Hide the comment on the platform; no reply |
 | `NONE` | Leave it; record the decision |
 | `HOLD` | Do nothing public; surface in the "Needs you" queue with a suggested reply or action |
@@ -405,7 +427,9 @@ The workflow ID on `CommentWorkflow` gives exactly-once handling per comment for
 
 ```
 start(comment)
- ├─ rulesTier            local activity
+ ├─ rulesTier            local activity (includes the keyword matcher; yields a rule id on a match)
+ ├─ [keyword matched and classifier accepts] decideAction → REPLY (source: keyword):
+ │     acquireReplySlot → postReply with the stored message; no model call; skip to recordOutcome
  ├─ [unresolved] classifyComments      activity → queue ml-python
  ├─ [low confidence] adjudicate        activity (Claude, Haiku tier)
  │     └─ budget check: Redis counter; if the daily LLM budget is spent,
@@ -562,6 +586,7 @@ Instagram accounts must be professional (Business or Creator) and linked to a Fa
 | `holds` | id, comment_id, reason, suggested_action, suggested_reply, status, resolved_by, resolved_at | The "Needs you" queue |
 | `feedback_events` | id, decision_id, kind, payload_json, created_at | Training signal |
 | `policy_settings` | workspace_id, account_id (nullable), matrix_json, blocklist, allowlist, link_whitelist, pacing | Account overrides workspace |
+| `keyword_rules` | id, account_id, keywords[], messages[] (up to 5 variants), post_ids[] (empty = whole account), smart_match, cooldown_hours, active_from, active_until, enabled, match_count, sent_count | Creator-defined instant replies (§4.6) |
 | `voice_profiles` | account_id, style_guide, examples_json, updated_at | |
 | `knowledge_items` | id, workspace_id, kind, title, body, embedding, active | |
 | `model_versions` | id, artifact_uri, metrics_json, thresholds_json, status (candidate, shadow, production, retired) | |
@@ -580,7 +605,7 @@ Visual language is defined in [`DESIGN.md`](../DESIGN.md). This section covers s
 
 ### 13.1 Stack
 
-Carried over from `whooper-ui` so the look and component habits transfer directly: Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, `frosted-ui`, Motion for React (the successor to Framer Motion), Zustand as the state manager, TanStack Query as the request cache only, TanStack Virtual for long lists, Recharts, `sonner` toasts, React Hook Form + Zod, `lucide-react`. Added: `next-themes` for light and dark mode, and selected React Bits effect components copied into `packages/ui` as source (ADR-0019; the list is in `docs/design/brand-theme.md` §5.6).
+Carried over from `whooper-ui` so the look and component habits transfer directly: Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, `frosted-ui`, Motion for React (the successor to Framer Motion), TanStack Query for all API reads and mutations (with optimistic updates), Zustand for interface and live-stream state, TanStack Virtual for long lists, Recharts, `sonner` toasts, React Hook Form + Zod, `lucide-react`. Added: `next-themes` for light and dark mode, and selected React Bits effect components copied into `packages/ui` as source (ADR-0019; the list is in `docs/design/brand-theme.md` §5.6).
 
 ### 13.2 Routes
 
@@ -596,6 +621,7 @@ Carried over from `whooper-ui` so the look and component habits transfer directl
   posts/[id]           One post with its comment thread and outcomes
   insights             Charts: volume, outcomes, cost, tier mix, reply quality
   voice                Voice profile + knowledge base editor
+  keywords             Keyword replies: rules, a live test box, per-rule counts
   settings/policy      Action matrix, blocklists, link whitelist, pacing
   settings/accounts    Connected accounts, reconnect, disconnect
   settings/billing     Usage and budget
@@ -615,7 +641,7 @@ Carried over from `whooper-ui` so the look and component habits transfer directl
 
 **Inbox**
 
-- Tabs: All, Replied, Hidden, Needs you, No action, Failed. Counts in the tabs.
+- Tabs: All, Replied, Hidden, Needs you, No action, Failed. Counts in the tabs. Replied rows show their source: written, or keyword.
 - Filters: account, platform, post, label, date, tier that resolved it.
 - Each row: author, comment text, post thumbnail and title, outcome pill, our reply inline, time. Row actions: Undo, Edit reply, Mark wrong.
 - A "Why" drawer per row: the decision trace in plain language (which tier decided, confidence, what the reply was grounded in) with the raw trace behind a disclosure.
@@ -636,7 +662,7 @@ Auth.js v5 with Google and email magic-link sign-in, sessions in Postgres (ADR-0
 
 ### 13.5 Live updates
 
-All streaming is Server-Sent Events (ADR-0020). The worker publishes outcome events to Redis pub/sub; `apps/api` fans them out as one SSE stream per workspace. In the browser a dedicated stream worker owns the connection, validates and coalesces events, and posts at most one batch per animation frame; the batch is applied to the Zustand store in a single update. Counts, the activity river, and the hold queue update without polling. Streams resume with `Last-Event-ID`, carry heartbeats, and reconnect with backoff.
+All streaming is Server-Sent Events (ADR-0020). The worker publishes outcome events to Redis pub/sub; `apps/api` fans them out as one SSE stream per workspace. In the browser a dedicated stream worker owns the connection, validates and coalesces events, and posts at most one batch per animation frame. That batch patches the TanStack Query cache and the Zustand live slices together (§13.8), so counts, the activity river, and the hold queue update without polling and without disagreeing with optimistic changes already on screen. Streams resume with `Last-Event-ID`, carry heartbeats, and reconnect with backoff.
 
 ### 13.6 The assistant (secondary)
 
@@ -654,7 +680,7 @@ Examples of what it is for: "Why did you hide this one?", "Stop replying to comm
 - Both themes are first-class; every component is built and reviewed in both.
 - Motion respects `prefers-reduced-motion`; nothing essential is conveyed by animation alone.
 - Skeletons for every async surface; optimistic updates for approve, undo, and policy changes.
-- Accessibility: keyboard paths for every action, visible focus, contrast checked in CI with axe.
+- Accessibility: WCAG 2.1 AA on every change; see §13.9.
 - Performance budget enforced in CI with Lighthouse: LCP and interaction latency thresholds on the dashboard route.
 
 ### 13.8 Performance architecture
@@ -672,12 +698,18 @@ The main thread is for input and paint; everything else moves off it or waits it
 
 Workers start lazily on the first route that needs them, exchange messages typed by `packages/contracts`, and pass large arrays as transferable buffers.
 
-**State**
+**State: two tools, one owner per kind of data**
 
-- Zustand, one store per feature (`inbox`, `overview`, `holds`, `settings`, `assistant`), each split into slices.
-- Components subscribe through selectors, so a row re-renders only when its own data changes.
-- Live data enters through one `applyBatch` action per frame. Optimistic actions (approve, undo, policy edits) update the store first and reconcile with the server response.
-- TanStack Query caches fetched pages and handles pagination and retries; it holds no live state.
+| Kind of data | Owner | Examples |
+|---|---|---|
+| Anything fetched from or saved to the API | TanStack Query | Inbox pages, a post's thread, holds, policy settings, keyword rules, voice profile, insights |
+| Interface state | Zustand | Filters, selection, open drawers, theme, command palette |
+| High-frequency live state | Zustand | Activity-river chips, animating counters, stream connection status |
+
+- **Query conventions.** Query keys come from one factory per feature (`inboxKeys.list(filters)`, `holdKeys.detail(id)`), so invalidation is exact. Fetchers validate responses with the shared contracts.
+- **Optimistic by default.** Every mutation a creator can see (approve, edit, dismiss, undo, unhide, policy change, keyword rule create, edit, toggle, knowledge edits) updates the cache in `onMutate`, keeps a snapshot, rolls back on error with a toast that offers retry, and reconciles on settle. Mutations carry an idempotency key so a retry cannot act twice.
+- **Live events meet the cache.** The stream worker posts one batch per frame. A single `applyBatch` patches the affected query-cache entries in place (`setQueryData`) and updates the Zustand live slices in the same tick, so lists, counts, and the river never disagree. An event that echoes one of our own optimistic mutations is matched by its idempotency key and confirms it instead of applying twice.
+- **Selective rendering.** Query `select` and Zustand selectors mean a row re-renders only when its own data changes.
 
 **Rendering**
 
@@ -696,6 +728,29 @@ Workers start lazily on the first route that needs them, exchange messages typed
 | Largest contentful paint, Overview | Under 2.5 s |
 | Layout shift | Under 0.1 |
 | Stress: 50,000 inbox rows and 100 events/second for one minute | Frame rate and memory within set limits |
+
+### 13.9 Accessibility
+
+Every user-facing change conforms to WCAG 2.1 level AA, as a merge requirement (ADR-0022).
+
+| Principle | What it means here |
+|---|---|
+| Perceivable | Contrast 4.5:1 for text and 3:1 for controls and focus, in both themes and on glass; status always has an icon and a label as well as colour; decorative canvases hidden from assistive technology; reflow at 320 px and 200% zoom |
+| Operable | Everything by keyboard with visible focus and logical order; skip link; shortcuts can be turned off; 44 px touch targets; no flashing; all non-essential motion stops under reduced motion; a non-drag alternative for any drag |
+| Understandable | Correct headings; labelled fields; errors in text, tied to their field; destructive actions undoable or confirmed; page and content language set |
+| Robust | Semantic HTML first; correct names, roles, states; live updates announced through polite, rate-limited live regions |
+
+Signature effects each have a non-visual equivalent: the activity river has a live-region summary ("12 comments handled in the last minute: 9 replied, 2 hidden, 1 needs you"), the light field is decoration and hidden, and cell loading exposes a text status.
+
+| Layer | Check |
+|---|---|
+| Lint | Accessibility lint rules on all JSX |
+| Component | An axe test per `packages/ui` component; Storybook stories checked in both themes |
+| Page | Playwright with axe on every route: both themes, desktop and 320 px, reduced motion on and off; zero WCAG 2.1 A and AA violations |
+| Keyboard | Core flows completed with the keyboard only, end to end |
+| Contrast | Computed from the design tokens in a unit test |
+| Manual | A screen-reader pass (VoiceOver and NVDA) on core flows before each milestone that ships interface |
+| Pull request | An Accessibility line in the Evidence section |
 
 ---
 
@@ -818,7 +873,7 @@ The committed version of this table is checked against Terraform; a service acco
 
 | File | Trigger | What it does |
 |---|---|---|
-| `ci.yml` | Pull request, push to main | Turborepo-filtered: lint (ESLint, Biome formatting), typecheck, unit tests (Vitest) for changed JS packages; `ruff`, `mypy`, `pytest` for Python; folder-structure and import-boundary checks (`structure-lint`, `dependency-cruiser`, `import-linter`). Remote cache on |
+| `ci.yml` | Pull request, push to main | Turborepo-filtered: lint (ESLint, Biome formatting), typecheck, unit tests (Vitest) for changed JS packages; `ruff`, `mypy`, `pytest` for Python; folder-structure and import-boundary checks (`structure-lint`, `import-linter`); the `deps-fresh` dependency check; the token contrast test. Remote cache on |
 | `temporal-replay.yml` | PR touching `apps/worker-ts/src/workflows/**` | Replays recorded workflow histories against the new code to catch non-determinism |
 | `contracts.yml` | PR touching `packages/contracts` or `db` | Schema compatibility check; migration dry-run against a throwaway Postgres |
 | `eval-gate.yml` | PR touching `ml/**`, `packages/prompts/**`, `packages/policy/**` | Runs the benchmark on a fixed sample and the injection suite; posts the metric diff as a PR comment; fails on a gate violation |
@@ -873,7 +928,7 @@ The table is illustrative; the real list is computed from the dependency graph (
 - Only affected services deploy. No job deploys everything.
 - Database migrations are expand-then-contract and run before the deploy that needs them.
 - Every workflow uses pinned action SHAs and least-privilege `permissions`.
-- Dependabot or Renovate for dependencies, grouped weekly.
+- **Dependencies stay on the latest stable version (ADR-0023).** Add packages with the package manager so the current latest is resolved; never type a version from memory. Renovate opens updates continuously; patch and minor updates merge automatically on green; a `deps-fresh` check fails when a direct dependency is more than 7 days behind without a dated exception. If the latest version of a package breaks a tool, the tool is replaced before the package is held back.
 
 ---
 

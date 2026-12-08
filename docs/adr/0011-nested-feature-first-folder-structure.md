@@ -49,6 +49,8 @@ How this sits with ponytail (ADR-0009): this layout is "the structure the codeba
 - A PreToolUse hook on Write tells the agent where a new file belongs before it is created in the wrong place.
 - `/harness-audit` reports the number of boundary violations (target zero) and the largest folder.
 
+**Amended 2026-12-07 (check mechanism only; the decision is unchanged).** The TypeScript import-boundary rules are implemented in `tools/structure-lint` itself, not with `dependency-cruiser`, which did not support the current TypeScript major (see ADR-0023). The rules enforced are the same: layer direction, feature public doors, and no cycles.
+
 ## Revisit when
 
 A rule forces contortions that reviewers repeatedly waive, or a package is small enough (under about ten files) that the layout is pure overhead; such a package may apply for an exemption listed in `tools/structure-lint`'s config with an ADR reference.
