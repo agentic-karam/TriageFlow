@@ -9,7 +9,7 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test && node --test \"tools/**/*.test.mjs\"",
+    "test": "turbo run test && node --test \"tools/**/*.test.mjs\" \".claude/hooks/*.test.mjs\"",
     "structure": "node tools/structure-lint/structure-lint.mjs",
     "deps:fresh": "node tools/deps-fresh/deps-fresh.mjs",
     "build": "turbo run build"

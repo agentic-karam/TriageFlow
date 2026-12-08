@@ -1,0 +1,10 @@
+# The owner reviews every change to the judging layer (ADR-0015).
+/.claude/settings.json @agentic-karam
+/.claude/hooks/ @agentic-karam
+/.github/ @agentic-karam
+/tools/structure-lint/ @agentic-karam
+/tools/adr/ @agentic-karam
+/tools/commit-lint/ @agentic-karam
+/packages/policy/ @agentic-karam
+/packages/contracts/ @agentic-karam
+/docs/adr/ @agentic-karam

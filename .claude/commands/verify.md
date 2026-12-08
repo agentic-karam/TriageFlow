@@ -1,0 +1,10 @@
+---
+description: Run the proof levels the change owes and draft the pull request sections
+---
+
+1. Work out which proof levels the diff owes (ADR-0013): static always; unit for logic; integration for workflows, routes, database or Redis; end to end for anything a creator sees.
+2. Run them: `make check`, `make test-integration`, and the feature itself. For each new or changed test, show it failing without the change.
+3. Capture a screenshot and a recording of the feature running (ADR-0024) and push them to the `pr-evidence` branch under `pr-<number>/`.
+4. Draft the pull request's Solution, How it works and Evidence sections from the final code. Write what was not run or not verified as plainly as what was.
+
+Arguments: $ARGUMENTS
