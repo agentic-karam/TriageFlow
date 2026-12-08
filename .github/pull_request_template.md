@@ -9,10 +9,25 @@
 <!--
 The approach, in plain words, before any code detail.
 - What the change does about the problem, and why this approach.
-- Alternatives considered and why each lost.
 - What was deliberately left out.
 - New dependencies, and the justification for each.
 -->
+
+## Decisions
+
+<!--
+Every real choice made while building this, one row each (ADR-0026). Include:
+- design choices (where code lives, data shape, library, algorithm);
+- approaches you tried or started and then dropped, and what made you drop them;
+- places you departed from the ticket or the spec, and why;
+- defaults you picked where the spec was silent or ambiguous. Put those the owner should confirm at the very top of this description too.
+"Rejected, and why" is required in every row: name the option that lost and the specific reason, not "simpler" or "better".
+For a change with no real choice: write "None: <reason>".
+-->
+
+| Decision | Chosen | Rejected, and why |
+| -------- | ------ | ----------------- |
+|          |        |                   |
 
 ## How it works
 

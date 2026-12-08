@@ -66,3 +66,4 @@ Protected paths: `tools/structure-lint/**`, import-linter config, `packages/cont
 | [0023](0023-latest-stable-dependencies.md) | Dependencies stay on the latest stable version | Accepted |
 | [0024](0024-visual-evidence-on-every-pull-request.md) | Every pull request shows the change: a screenshot and a recording | Accepted |
 | [0025](0025-database-schema-conventions.md) | Database schema conventions and the first migration | Accepted |
+| [0026](0026-pull-requests-record-the-decisions-made-and-the-options-rejected.md) | Pull requests record the decisions made and the options rejected | Proposed |
