@@ -1,0 +1,290 @@
+/* Component styles for @triageflow/ui. Tokens only (CLAUDE.md rule 9); sizes from docs/design/brand-theme.md §2. */
+.tf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tf-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text);
+  font: 500 13px / 1 var(--font-sans, inherit);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+.tf-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.tf-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tf-button:hover:not(:disabled) {
+  background: var(--surface-raised);
+  border-color: var(--text-muted);
+}
+.tf-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.tf-button[data-size="sm"] {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+.tf-button[data-size="lg"] {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+.tf-button[data-variant="primary"] {
+  border-color: transparent;
+  background: var(--accent-metal);
+  color: var(--text-on-accent);
+  box-shadow:
+    0 0 0 1px var(--glass-border),
+    0 6px 20px -8px var(--accent-glow);
+}
+.tf-button[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--accent-metal);
+  filter: brightness(1.08);
+}
+.tf-button[data-variant="ghost"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.tf-button[data-variant="ghost"]:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.tf-button[data-variant="danger"] {
+  color: var(--outcome-hidden);
+}
+/* A hit area of at least 44px for small controls, without changing how they look (WCAG 2.5.5). */
+.tf-button::after,
+.tf-switch::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+.tf-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  padding: 16px;
+}
+.tf-card[data-variant="glass"] {
+  border-color: var(--glass-border);
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.tf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--pill) 35%, transparent);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--pill) 12%, transparent);
+  color: var(--pill);
+  font: 500 12px / 1 var(--font-sans, inherit);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.tf-pill[data-outcome="replied"] {
+  --pill: var(--outcome-replied);
+}
+.tf-pill[data-outcome="hidden"] {
+  --pill: var(--outcome-hidden);
+}
+.tf-pill[data-outcome="hold"] {
+  --pill: var(--outcome-hold);
+}
+.tf-pill[data-outcome="none"] {
+  --pill: var(--outcome-none);
+}
+.tf-pill[data-outcome="progress"] {
+  --pill: var(--outcome-progress);
+}
+.tf-pill[data-outcome="failed"] {
+  --pill: var(--outcome-failed);
+}
+
+.tf-metric-label {
+  color: var(--text-muted);
+  font: 500 13px / 18px var(--font-sans, inherit);
+}
+.tf-metric-value {
+  margin-top: 6px;
+  background: var(--accent-metal);
+  background-clip: text;
+  color: var(--accent);
+  -webkit-text-fill-color: transparent;
+  font: 600 36px / 40px var(--font-sans, inherit);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.tf-metric-hint {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font: 400 13px / 18px var(--font-sans, inherit);
+}
+
+.tf-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--shell-main-bottom);
+}
+.tf-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 500 13px / 1 var(--font-sans, inherit);
+  cursor: pointer;
+}
+.tf-tab[aria-selected="true"] {
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.tf-tab-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid var(--line-control);
+  border-radius: 9999px;
+  background: var(--shell-main-bottom);
+  cursor: pointer;
+  transition: background var(--duration-base) var(--ease-out);
+}
+.tf-switch > span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--text-muted);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    background var(--duration-base) var(--ease-out);
+}
+.tf-switch[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.tf-switch[aria-checked="true"] > span {
+  transform: translateX(16px);
+  background: var(--text-on-accent);
+}
+
+.tf-field {
+  display: grid;
+  gap: 6px;
+}
+.tf-label {
+  color: var(--text);
+  font: 500 13px / 18px var(--font-sans, inherit);
+}
+.tf-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  color: var(--text);
+  font: 400 15px / 22px var(--font-sans, inherit);
+}
+.tf-input[aria-invalid="true"] {
+  border-color: var(--outcome-hidden);
+}
+.tf-hint {
+  color: var(--text-muted);
+  font: 400 13px / 18px var(--font-sans, inherit);
+}
+.tf-error {
+  color: var(--outcome-hidden);
+  font: 500 13px / 18px var(--font-sans, inherit);
+}
+
+.tf-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--cells-columns, 12), 1fr);
+  gap: 3px;
+}
+.tf-cells > i {
+  aspect-ratio: 1;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  animation: tf-cell 1.6s var(--ease-out) infinite;
+  animation-delay: calc(var(--i) * 45ms);
+}
+@keyframes tf-cell {
+  0%,
+  100% {
+    background: var(--accent-soft);
+  }
+  35% {
+    background: color-mix(in srgb, var(--accent-glow) 55%, transparent);
+  }
+}
+
+/* Focus is always visible, on every interactive component. */
+.tf-focus:focus-visible,
+.tf-tab:focus-visible,
+.tf-switch:focus-visible,
+.tf-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-button,
+  .tf-switch,
+  .tf-switch > span {
+    transition: none;
+  }
+  .tf-cells > i {
+    animation: none;
+  }
+}

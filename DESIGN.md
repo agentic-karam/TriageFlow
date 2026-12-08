@@ -58,12 +58,12 @@ Outcome colours are the vocabulary of the product. Each outcome always uses the 
 
 | Outcome | Token | Dark | Light | Icon |
 |---|---|---|---|---|
-| Replied | `--outcome-replied` | `#3DD68C` | `#1B7550` | message-circle-reply |
+| Replied | `--outcome-replied` | `#3DD68C` | `#196E4B` | message-circle-reply |
 | Hidden | `--outcome-hidden` | `#FF6369` | `#C02228` | eye-off |
 | Needs you | `--outcome-hold` | `#FFB224` | `#9A4D00` | hand |
 | No action | `--outcome-none` | `#8C8C93` | `#63636B` | minus-circle |
 | In progress | `--outcome-progress` | `#3E9EFF` | `#0B5FBF` | loader |
-| Failed | `--outcome-failed` | `#E5484D` | `#C02228` | alert-triangle |
+| Failed | `--outcome-failed` | `#EF5A5F` | `#C02228` | alert-triangle |
 
 Category hues for charts (praise, question, feedback, spam, toxic) come from a separate five-step categorical scale defined in `packages/ui/tokens/chart.ts`, checked for distinguishability in both themes and for colour-vision deficiency. Outcome colour is never the only signal: every pill carries an icon and a text label.
 
