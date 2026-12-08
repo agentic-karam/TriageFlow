@@ -258,6 +258,38 @@ describe("processComment", () => {
     expect(crisis.calls).toEqual(["classify", "openHold:protected_label", "record:HOLD"]);
   });
 
+  it("a confident toxic score on a comment that mentions an identity is always checked by the LLM (spec §4.5)", async () => {
+    const h = harness({
+      classified: { topLabel: "toxic", confidence: 0.99 },
+      adjudicated: { label: "praise", confidence: 0.93 },
+    });
+    const result = await h.run("as a gay man I felt so seen by this, thank you");
+
+    expect(result).toMatchObject({ tierResolved: "llm", label: "praise", action: "REPLY" });
+    expect(h.calls.slice(0, 2)).toEqual(["classify", "adjudicate"]);
+  });
+
+  it("the same comment is not hidden on the classifier's word alone when the LLM budget is spent", async () => {
+    const h = harness({ classified: { topLabel: "toxic", confidence: 0.99 }, budget: false });
+
+    expect(await h.run("as a gay man I felt so seen by this, thank you")).toMatchObject({
+      tierResolved: "classifier",
+      action: "NONE",
+      llmCalls: 0,
+    });
+    expect(h.calls).toEqual(["classify", "record:NONE"]);
+  });
+
+  it("a confident toxic score with no identity term is still hidden without the LLM", async () => {
+    const h = harness({ classified: { topLabel: "toxic", confidence: 0.99 } });
+
+    expect(await h.run("this is garbage and so are you")).toMatchObject({
+      tierResolved: "classifier",
+      action: "HIDE",
+      llmCalls: 0,
+    });
+  });
+
   it("the comment text is never part of what is recorded", async () => {
     const recorded: unknown[] = [];
     const h = harness();

@@ -10,7 +10,7 @@ import type {
   Tier,
 } from "@triageflow/contracts";
 import { decide } from "@triageflow/policy";
-import { detectInjection, matchKeywordRule, rulesTier } from "../../../cascade/index.js";
+import { detectInjection, matchKeywordRule, mentionsIdentity, rulesTier } from "../../../cascade/index.js";
 import { checkOutboundReply } from "../../../reply/index.js";
 
 /** What the pipeline needs to know about the account, loaded once per comment. */
@@ -110,6 +110,7 @@ export async function processComment(
   let modelVersion: string | undefined;
   let llmCalls = 0;
   let budgetSpent = false;
+  let unverifiedToxic = false;
 
   if (rules.outcome === "resolved") {
     label = rules.label;
@@ -119,7 +120,10 @@ export async function processComment(
     tierResolved = "classifier";
     ({ topLabel: label, confidence, modelVersion } = classified);
 
-    if (confidence < context.acceptHi[label]) {
+    // A toxic score on a comment that mentions an identity is never accepted on the classifier's word (spec §4.5).
+    const needsSecondOpinion = label === "toxic" && mentionsIdentity(comment.text);
+
+    if (confidence < context.acceptHi[label] || needsSecondOpinion) {
       if (await act.llmBudgetAvailable(comment.accountId)) {
         const adjudicated = await act.adjudicate(comment, classified);
 
@@ -135,6 +139,7 @@ export async function processComment(
         }
       } else {
         budgetSpent = true;
+        unverifiedToxic = needsSecondOpinion;
       }
     }
   }
@@ -161,6 +166,9 @@ export async function processComment(
 
   // With no budget left the unsure label stands, but it may only hide or do nothing (spec §8.2).
   if (budgetSpent && decision.action === "REPLY") result.action = "NONE";
+
+  // The second opinion could not be had: do not hide on a score known to be unreliable for these comments.
+  if (unverifiedToxic && decision.action === "HIDE") result.action = "NONE";
 
   if (result.action === "REPLY" && decision.replySource === "keyword") {
     const rule = enabledRules.find((candidate) => candidate.id === decision.keywordRuleId);
