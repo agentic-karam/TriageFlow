@@ -46,7 +46,7 @@ Protected paths: `tools/structure-lint/**`, dependency-cruiser and import-linter
 | [0003](0003-three-tier-cascade.md) | Three-tier moderation cascade with calibrated routing | Accepted |
 | [0004](0004-auto-send-by-default.md) | Auto-send replies by default; narrow HOLD list | Accepted |
 | [0005](0005-comments-are-untrusted-input.md) | Comments are untrusted input; separation of duties | Accepted |
-| [0006](0006-gcp-hosting-and-temporal-on-gke.md) | GCP hosting; Temporal self-hosted on GKE | Proposed |
+| [0006](0006-gcp-hosting-and-temporal-cloud.md) | GCP hosting, with Temporal Cloud for orchestration | Accepted |
 | [0007](0007-redis-for-ephemeral-state-only.md) | Redis for ephemeral state only | Accepted |
 | [0008](0008-harness-memory-and-self-improvement.md) | Shared, committed memory and a gated self-improvement loop | Accepted |
 | [0009](0009-ponytail-smallest-complete-change.md) | Ponytail (smallest complete change) is mandatory in every service | Accepted |
@@ -57,3 +57,5 @@ Protected paths: `tools/structure-lint/**`, dependency-cruiser and import-linter
 | [0014](0014-independent-review.md) | Review is independent of the author | Accepted |
 | [0015](0015-protected-and-tested-harness.md) | The harness is protected from the agents it governs, and is itself tested | Accepted |
 | [0016](0016-secrets-and-environment.md) | Secrets and environment configuration | Accepted |
+| [0017](0017-auth-with-authjs.md) | Sign-in with Auth.js | Accepted |
+| [0018](0018-claude-via-anthropic-api.md) | Call Claude through the Anthropic API directly | Accepted |
