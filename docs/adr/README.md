@@ -67,3 +67,4 @@ Protected paths: `tools/structure-lint/**`, import-linter config, `packages/cont
 | [0024](0024-visual-evidence-on-every-pull-request.md) | Every pull request shows the change: a screenshot and a recording | Accepted |
 | [0025](0025-database-schema-conventions.md) | Database schema conventions and the first migration | Accepted |
 | [0026](0026-pull-requests-record-the-decisions-made-and-the-options-rejected.md) | Pull requests record the decisions made and the options rejected | Proposed |
+| [0027](0027-check-official-documentation-for-the-version-in-use-before-writing-code.md) | Check official documentation for the version in use before writing code | Proposed |
