@@ -19,6 +19,7 @@ TriageFlow is a comment autopilot for creators on Instagram and Facebook. Incomi
 ## Proof, review, and the harness
 
 - **Proof (ADR-0013).** Work is done when the pull request's Evidence section shows it: the command, the commit, the result, for each proof level the change owes. See a new test fail before it passes; reproduce a bug before fixing it. Read expected values from their source. `/verify` runs the owed levels.
+- **Explain the change.** Every pull request has a Solution section (the approach, alternatives rejected, what was left out) and a How it works section (where to start reading, the flow step by step with file paths, data, decisions, failure paths, boundaries). Write them from the final code; explain behaviour, do not list edits; keep them current on every push. Depth scales with the change.
 - **Review (ADR-0014).** Do not review your own work. Hand reviewers only the base and head commit. Answer every finding in the pull request.
 - **Harness (ADR-0015).** Do not edit `.claude/settings.json`, `.claude/hooks/`, evaluation gates or held-out sets, structure-lint or boundary configs, CODEOWNERS, or required-check workflows. If one is wrong, say so in the pull request. Everything else under `.claude/` you may improve.
 

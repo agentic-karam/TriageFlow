@@ -49,7 +49,7 @@ A change is not done until it carries evidence, at the proof level its risk call
 
 ## How we will check it
 
-- `evidence-check.yml` fails a pull request whose Evidence section is missing, has an empty owed level, or cites a commit that is not the head.
+- `pr-body-check.yml` fails a pull request whose Evidence section is missing, has an empty owed level, or cites a commit that is not the head.
 - A sample of merged pull requests is replayed at each milestone: revert the change, confirm the cited tests fail.
 
 ## Revisit when

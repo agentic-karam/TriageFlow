@@ -19,7 +19,7 @@ Protected paths:
 - `.claude/settings.json`, `.claude/hooks/**`
 - Evaluation gates and held-out data: `ml/eval/gates/**`, `ml/eval/heldout/**`, `ml/eval/injection/**`
 - Structure and boundary configuration: `tools/structure-lint/**`, dependency-cruiser and import-linter configs
-- `.github/CODEOWNERS`, and the required-check workflows (`ci.yml`, `eval-gate.yml`, `adr-check.yml`, `evidence-check.yml`, `harness.yml`)
+- `.github/CODEOWNERS`, and the required-check workflows (`ci.yml`, `eval-gate.yml`, `adr-check.yml`, `pr-body-check.yml`, `harness.yml`)
 
 Enforced in three layers, because each one alone has gaps:
 

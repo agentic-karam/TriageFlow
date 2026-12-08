@@ -2,11 +2,31 @@
 
 ## Why
 
-<!-- What problem this solves and the root cause for a fix. Link the task. Reference ADRs for protected paths. -->
+<!-- The problem this solves, and the root cause for a fix. Link the task. Reference ADRs for protected paths. -->
 
-## What changed
+## Solution
 
-<!-- Behaviour, not a list of edits. Say what was deliberately left out. -->
+<!--
+The approach, in plain words, before any code detail.
+- What the change does about the problem, and why this approach.
+- Alternatives considered and why each lost.
+- What was deliberately left out.
+- New dependencies, and the justification for each.
+-->
+
+## How it works
+
+<!--
+An in-depth walkthrough a reader can follow without opening the diff first. Explain behaviour and reasoning; do not list edits.
+1. Where to start reading: the entry point (route, workflow, component) and the order to read the files in.
+2. The flow, step by step: what happens from trigger to outcome, naming each unit by path (`apps/api/src/features/...`).
+3. Data: what is read, written, or sent; schema or contract changes; what is stored where.
+4. Decisions inside the code: non-obvious choices, invariants the code relies on, and why.
+5. Failure paths: what happens on errors, retries, timeouts, duplicates, and partial failure.
+6. Boundaries touched: other features or services this calls or changes, and how compatibility is kept.
+7. A diagram (Mermaid) when the change crosses services or adds a workflow.
+Depth scales with the change: a one-line fix needs two sentences; a new workflow needs every item.
+-->
 
 ## Evidence
 

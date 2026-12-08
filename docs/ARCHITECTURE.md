@@ -734,7 +734,7 @@ Every Redis key has a TTL and a documented rebuild path. Losing Redis degrades s
 | `deploy-migrations.yml` | Merge to main touching `packages/db/migrations` | Runs migrations as their own step, before any service that needs them |
 | `retrain-report.yml` | Manual, or called by RetrainWorkflow | Publishes the weekly model report to `docs/eval/` via PR |
 | `adr-check.yml` | Pull request | Requires an ADR reference on protected paths; validates ADR numbering, index, and status |
-| `evidence-check.yml` | Pull request | Requires a complete Evidence section citing the head commit (§16.8) |
+| `pr-body-check.yml` | Pull request, and on every edit of the body | Requires complete Solution, How it works, and Evidence sections (§16.8, §16.11) |
 | `harness.yml` | Pull request | Hook tests, harness lint, memory budgets and index consistency, protected-path coverage (§16.10) |
 | `harness-audit.yml` | Weekly, manual | Runs the harness audit and appends to the scorecard |
 
@@ -785,7 +785,7 @@ The goal is a tight loop: change something, and within seconds know whether it i
 
 The harness is plain files in this repository that Claude Code loads directly. There is no plugin to install, no marketplace, and no network fetch: a fresh clone plus `make setup` is a working harness. ADR-0010 records where each part comes from. The ponytail skills are committed copies with their licence; Claude Code's built-in features (auto memory, path-scoped rules, `@` imports, project hooks, permission rules) are used as they are; a handful of ideas from `ECC-harness-Max` are rewritten as small local scripts; everything specific to Temporal, ADRs, and this pipeline is written here.
 
-Five principles hold it together: a change ships with proof (§16.8), review is independent of the author (§16.9), the judging layer is protected and tested (§16.10), nothing needs installing (§16.7), and memory is shared (§16.6).
+Six principles hold it together: a change ships with proof (§16.8), review is independent of the author (§16.9), the judging layer is protected and tested (§16.10), nothing needs installing (§16.7), memory is shared (§16.6), and every pull request explains its solution and how the code works (§16.11).
 
 ### 16.1 Local stack: `make dev`
 
@@ -838,7 +838,7 @@ General code review is `ponytail-review`, not a separate agent.
 |---|---|
 | `/plan` | Produces an implementation plan for a feature, checked against this spec |
 | `/code-review` | Runs `ponytail-review`, then the relevant specialist reviewers, each in a fresh context given only the base and head commit |
-| `/verify` | Runs the proof levels the diff owes and writes the pull request's Evidence section (§16.8) |
+| `/verify` | Runs the proof levels the diff owes, then drafts the pull request's Solution, How it works, and Evidence sections (§16.8, §16.11) |
 | `/build-fix` | Resolves build and type errors |
 | `/eval` | Runs `eval-fast` and summarizes the metric diff against the last recorded run |
 | `/sim` | Starts a simulator scenario and watches for failures |
@@ -972,7 +972,7 @@ A change is done when it carries evidence that it works, not when it looks finis
 - **Red before green.** A new or changed test is seen to fail against the old code or with the fix reverted. A bug fix begins with a failing reproduction. Both runs go in the evidence.
 - **Evidence, not assertion.** The pull request template has an Evidence section with one line per level: the command, the commit, and the result or a link. Levels not owed say why.
 - **Read expected values from their source.** Tests do not restate a value another part of the system owns; mocks are built from recorded real responses.
-- **Enforcement.** The Stop hook enforces P1. CI enforces P1 to P4. `evidence-check.yml` fails a pull request whose Evidence section is missing, incomplete, or cites a commit that is not the head. `/verify` runs the owed levels and fills the section in.
+- **Enforcement.** The Stop hook enforces P1. CI enforces P1 to P4. `pr-body-check.yml` fails a pull request whose Evidence section is missing, incomplete, or cites a commit that is not the head (§16.11). `/verify` runs the owed levels and fills the section in.
 
 ### 16.9 Independent review
 
@@ -1007,6 +1007,32 @@ Everything else under `.claude/` may be improved by the agent using it, in the s
 - `harness.yml` is a required check: hook tests; a lint over `.claude/` (agents declare tools, model, and skills; rules have `paths:`; referenced files exist); memory budgets and index consistency; and a test that tries to edit each protected path and expects refusal.
 
 Protection is switched on as the last step of the harness task in milestone 0; until then agents build the harness.
+
+### 16.11 Pull requests explain themselves
+
+Every pull request carries two written sections, in addition to its evidence, so a reader understands the change before opening the diff. The template is [`.github/pull_request_template.md`](../.github/pull_request_template.md).
+
+**Solution** states the approach in plain words: what the change does about the problem and why this way, the alternatives considered and why each lost, what was deliberately left out, and the justification for any new dependency.
+
+**How it works** is an in-depth walkthrough:
+
+1. Where to start reading: the entry point and the order to read the files in.
+2. The flow from trigger to outcome, step by step, naming each unit by its path.
+3. Data: what is read, written, or sent; contract or schema changes.
+4. Decisions inside the code: non-obvious choices and the invariants the code relies on.
+5. Failure paths: errors, retries, timeouts, duplicates, partial failure.
+6. Boundaries touched: other features or services, and how compatibility is kept.
+7. A diagram when the change crosses services or adds a workflow.
+
+**Rules**
+
+- Explain behaviour and reasoning. A list of edits is not an explanation; the diff already shows the edits.
+- Depth scales with the change: a one-line fix needs two sentences, a new workflow needs every item.
+- Every path named must exist at the head commit, and the sections are brought up to date on every push.
+- The author writes both sections from the final code, after the checks pass, not from the plan.
+- Reviewers do not read these sections before forming findings (§16.9); they are for the person who merges and for whoever reads the history later.
+
+**Enforcement.** `pr-body-check.yml` fails a pull request when Solution, How it works, or Evidence is missing or still holds only the template comment; when How it works names a path that does not exist at the head; when the Evidence section cites a commit that is not the head; or when a change above a size threshold (more than 3 files or 80 changed lines outside tests and docs) has a How it works section under about 150 words. `/verify` drafts all three sections from the final diff for the author to correct.
 
 ---
 
