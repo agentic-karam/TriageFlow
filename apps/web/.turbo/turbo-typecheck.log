@@ -1,0 +1,4 @@
+
+> @triageflow/web@0.0.0 typecheck /home/claude/triageflow/apps/web
+> tsc -p tsconfig.json
+
