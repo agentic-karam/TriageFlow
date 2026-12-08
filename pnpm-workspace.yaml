@@ -1,3 +1,6 @@
 packages:
   - "apps/*"
   - "packages/*"
+# Install scripts run only for packages listed as true here.
+allowBuilds:
+  esbuild: false
