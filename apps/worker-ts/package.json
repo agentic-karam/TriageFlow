@@ -7,10 +7,12 @@
     "dev": "tsx watch src/main.ts",
     "start": "tsx src/main.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run --exclude \"**/*.integration.test.ts\"",
+    "test:integration": "vitest run integration"
   },
   "dependencies": {
     "@triageflow/contracts": "workspace:*",
-    "@triageflow/policy": "workspace:*"
+    "@triageflow/policy": "workspace:*",
+    "redis": "^6.4.0"
   }
 }

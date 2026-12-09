@@ -296,6 +296,9 @@ importers:
       '@triageflow/policy':
         specifier: workspace:*
         version: link:../../packages/policy
+      redis:
+        specifier: ^6.4.0
+        version: 6.4.0
 
   packages/contracts:
     dependencies:

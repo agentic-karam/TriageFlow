@@ -27,5 +27,6 @@ Everything that was built but not proven for real, or that could not be built be
 | V15 | `hono` 5, `next` caret range, Node LTS, one audit advisory, Python freshness | Open | Releases were inside the 24-hour window when added | #3 #8 | [task](https://app.notion.com/p/4318b9cfdf4481878944c62834a0eb20) |
 | V16 | Accessibility and keyboard checks in CI | Blocked | Workflows are protected; Playwright is not yet a dependency | #24 #25 | [task](https://app.notion.com/p/4318b9cfdf4481249d87ff854a184a25) |
 | V17 | Remaining harness hooks and commands | Blocked | Hooks and `settings.json` are protected | #17 | [task](https://app.notion.com/p/4318b9cfdf4481bab40ef27a15e6b225) |
+| V18 | Reply limit and LLM budget: hourly counter instead of the spec's token bucket, calls instead of spend, no default values, ten-minute duplicate window; activities not yet on a Temporal worker | To confirm | Spec was silent on values; spend needs V09; worker needs V08 | #31 | [task](https://app.notion.com/p/4318b9cfdf44818b854dc8e9efd84c9f) |
 
 **States:** *Not run*, *Not done*, *Unmeasured*, *Docs only*, *Partly seen*: the work exists and a specific proof is missing. *Blocked*: the work cannot proceed without something named. *Owner only*: needs a person with rights an agent does not have. *To confirm*: a decision was made to keep moving and needs the owner's yes or no.
