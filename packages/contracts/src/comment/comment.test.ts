@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { IncomingComment } from "./comment.js";
+import { IncomingComment } from "./comment.ts";
 
 const valid = {
   platform: "instagram",

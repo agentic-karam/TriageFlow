@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { Action, ReplySource } from "../action/action.js";
-import { Label } from "../label/label.js";
+import { Action, ReplySource } from "../action/action.ts";
+import { Label } from "../label/label.ts";
 
 /** What settled the outcome: a cascade tier (spec §4), or a creator keyword rule (spec §4.6). */
 export const Tier = z.enum(["rules", "keyword", "classifier", "llm"]);

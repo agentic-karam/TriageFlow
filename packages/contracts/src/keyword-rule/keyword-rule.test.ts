@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { KeywordRule } from "../index.js";
+import { KeywordRule } from "../index.ts";
 
 const rule = {
   id: "k_1",
