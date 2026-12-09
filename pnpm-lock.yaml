@@ -293,6 +293,9 @@ importers:
       '@triageflow/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@triageflow/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@triageflow/policy':
         specifier: workspace:*
         version: link:../../packages/policy

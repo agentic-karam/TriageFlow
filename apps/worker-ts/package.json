@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@triageflow/contracts": "workspace:*",
+    "@triageflow/db": "workspace:*",
     "@triageflow/policy": "workspace:*",
     "redis": "^6.4.0"
   }
