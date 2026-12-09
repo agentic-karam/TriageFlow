@@ -1,3 +1,5 @@
+export { commentStore, type DecisionRecord, UnknownAccount } from "./comment-store/comment-store.js";
+export { connectDatabase, type Database } from "./connect/connect.js";
 export { applyMigrations } from "./migrate/migrate.js";
 export * from "./schema/chat/chat.js";
 export * from "./schema/content/content.js";

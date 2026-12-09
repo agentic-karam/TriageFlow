@@ -1,24 +1,20 @@
 import postgres from "postgres";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { createTestDatabase } from "../testing/test-database/test-database.js";
 import { applyMigrations } from "./migrate.js";
 
-// The local Postgres from `make dev`: loopback only, trust auth, so this URL holds no secret.
-const SERVER = "postgres://postgres@127.0.0.1:5432";
-const database = `tf_test_${process.pid}`;
-const admin = postgres(`${SERVER}/postgres`, { max: 1, onnotice: () => {} });
-
 let sql: postgres.Sql;
+let url: string;
+let drop: () => Promise<void>;
 
 beforeAll(async () => {
-  await admin.unsafe(`create database ${database}`);
-  await applyMigrations(`${SERVER}/${database}`);
-  sql = postgres(`${SERVER}/${database}`, { max: 1 });
+  ({ url, drop } = await createTestDatabase("migrate"));
+  sql = postgres(url, { max: 1 });
 });
 
 afterAll(async () => {
   await sql?.end();
-  await admin.unsafe(`drop database if exists ${database} with (force)`);
-  await admin.end();
+  await drop();
 });
 
 async function insertComment(platformCommentId: string) {
@@ -35,7 +31,7 @@ async function insertComment(platformCommentId: string) {
 }
 
 it("creates every table and is safe to apply twice", async () => {
-  await applyMigrations(`${SERVER}/${database}`);
+  await applyMigrations(url);
 
   const tables = await sql`select table_name from information_schema.tables where table_schema = 'public'`;
 
