@@ -1,6 +1,6 @@
 # ADR-0028: Empty lines between statements of different kinds
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-07
 - **Deciders:** Karamveer Singh
 - **Spec sections affected:** §15.1

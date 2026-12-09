@@ -1,6 +1,6 @@
 # ADR-0026: Pull requests record the decisions made and the options rejected
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-07
 - **Deciders:** Karamveer Singh
 - **Spec sections affected:** §15.1, §16.8
