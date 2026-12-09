@@ -20,7 +20,7 @@ Everything that was built but not proven for real, or that could not be built be
 | V08 | Comment pipeline as a Temporal workflow, signals, replay tests | Blocked | No Temporal server can be downloaded or run | #23 | [task](https://app.notion.com/p/4318b9cfdf44815b8665d2b38288486a) |
 | V09 | Claude tier: adjudication, reply generation, prompt evaluation | Blocked | No API key, and secrets are not an agent's to handle | #23 | [task](https://app.notion.com/p/4318b9cfdf448151b025eda0130d343a) |
 | V10 | Spam rules, injection detector and identity list measured on real comments | Unmeasured | Needs the benchmark and the red-team corpus | #10 #14 #27 | [task](https://app.notion.com/p/4318b9cfdf4481e7b483fd4a3c640ed2) |
-| V11 | `packages/ui` (and newer packages) in the structure check | Blocked | The config is a protected harness path | #24 | [task](https://app.notion.com/p/4318b9cfdf4481b0adf3ed8536f66c40) |
+| V11 | `packages/ui` and `packages/meta-client` in the structure check | Blocked | The config is a protected harness path | #24 | [task](https://app.notion.com/p/4318b9cfdf4481b0adf3ed8536f66c40) |
 | V12 | Independent review of merged pull requests | Not done | No reviewer other than the author has looked at any of them | all | [task](https://app.notion.com/p/4318b9cfdf448103a78cc6ab660a2b0f) |
 | V13 | Dashboard on real data with sign-in | Blocked | Needs OAuth credentials; read endpoints must not exist before sign-in | #25 | [task](https://app.notion.com/p/4318b9cfdf4481baa402dfc6387c65ab) |
 | V14 | Choices made on the owner's behalf | To confirm | Listed in each pull request's Decisions section | several | [task](https://app.notion.com/p/4318b9cfdf448170bc27c5d0ec39b2f0) |
