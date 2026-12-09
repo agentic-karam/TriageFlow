@@ -98,9 +98,17 @@ export function startGraphApi(port) {
       return json(status, { error });
     }
 
-    const path = new URL(req.url, "http://sim").pathname;
+    const url = new URL(req.url, "http://sim");
+    const path = url.pathname;
 
-    calls.push({ method: req.method, path, body: raw ? JSON.parse(raw) : undefined });
+    // The token itself is never recorded, only whether one was sent in the header.
+    calls.push({
+      method: req.method,
+      path,
+      query: Object.fromEntries(url.searchParams),
+      authorized: /^Bearer \S+/.test(req.headers.authorization ?? ""),
+      body: raw ? JSON.parse(raw) : undefined,
+    });
 
     if (req.method === "POST" && /\/(replies|comments)$/.test(path))
       return json(200, { id: `sim_reply_${randomUUID()}` });
