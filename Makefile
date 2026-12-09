@@ -1,4 +1,4 @@
-.PHONY: setup dev down comment sim lint typecheck test test-integration structure check doctor
+.PHONY: setup dev down comment sim train-smoke lint typecheck test test-integration structure check doctor
 
 COMPOSE := docker compose -f infra/docker/docker-compose.dev.yml
 
@@ -21,6 +21,9 @@ comment: ## send one comment through the local pipeline: make comment TEXT="..."
 
 sim: ## replay a labelled scenario: make sim SCENARIO=mixed RATE=5
 	@$(LOCAL_ENV) node tools/meta-sim/meta-sim.mjs replay $(or $(SCENARIO),mixed) --rate $(or $(RATE),5)
+
+train-smoke: ## train the classifier on the invented smoke data; proves the pipeline, not the model
+	cd apps/worker-ml && uv run python -m worker_ml.training.train --smoke --out models/smoke
 
 down: ## stop local services; data is kept
 	$(COMPOSE) down

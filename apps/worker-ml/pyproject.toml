@@ -3,7 +3,10 @@ name = "worker-ml"
 version = "0.0.0"
 description = "TriageFlow classifier worker (Temporal activities, training, evaluation)"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "joblib>=1.6.0",
+    "scikit-learn>=1.9.1",
+]
 
 [dependency-groups]
 dev = [
@@ -30,6 +33,10 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "joblib"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

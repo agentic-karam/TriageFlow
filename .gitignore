@@ -17,3 +17,6 @@ __pycache__/
 
 # Written by next dev on start; the same guidance is in CLAUDE.md rule 15
 apps/web/AGENTS.md
+
+# Trained model artifacts are built, not committed
+apps/worker-ml/models/
