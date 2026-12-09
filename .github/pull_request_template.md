@@ -57,6 +57,8 @@ Depth scales with the change: a one-line fix needs two sentences; a new workflow
 - P5 Outcome review:
 - Accessibility (WCAG 2.1 AA; interface changes, else "not owed"): axe result, keyboard-only flow, screen-reader pass if a milestone:
 
+- Not verified or blocked (each has a row in `docs/verification-debt.md`, or "nothing"):
+
 ## Review
 
 <!-- Each reviewer finding: fixed in <commit>, or not fixed because <reason>. -->

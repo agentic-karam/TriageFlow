@@ -1,6 +1,6 @@
 # ADR-0027: Check official documentation for the version in use before writing code
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-07
 - **Deciders:** Karamveer Singh
 - **Spec sections affected:** §15.1, §16.8
