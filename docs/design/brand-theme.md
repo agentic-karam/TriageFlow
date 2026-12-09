@@ -40,7 +40,7 @@ The sidebar is the darkest surface. The main area is one step lighter and carrie
 | `--surface-raised` | `#1D2127` | `#FFFFFF` | Popovers, menus, the active nav row |
 | `--line` | `#1E2228` | `#D5D8DE` | Default hairline |
 | `--line-strong` | `#2A2F36` | `#C3C7CF` | Inputs, cards that need definition |
-| `--line-control` | `#484E58` | `#9EA4AE` | Focused or hovered controls |
+| `--line-control` | `#6B7380` | `#7F8590` | The outline of inputs and other controls (at least 3:1 on every surface it sits on) |
 
 `--shell-main` is `linear-gradient(180deg, var(--shell-main-top), var(--shell-main-bottom))`.
 

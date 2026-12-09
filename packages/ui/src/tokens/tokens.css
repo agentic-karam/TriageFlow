@@ -1,0 +1,75 @@
+/* Graphite Stealth (DESIGN.md, docs/design/brand-theme.md). Components use these variables, never raw colours. */
+:root {
+  color-scheme: light;
+
+  --accent: #14171b;
+  --accent-hover: #2a2f36;
+  --accent-soft: rgba(20, 23, 27, 0.07);
+  --accent-glow: #6f7b8c;
+  --accent-metal: linear-gradient(180deg, #555a61 0%, #14171b 50%, #07080a 100%);
+  --text-on-accent: #ffffff;
+
+  --shell-sidebar: #dde0e6;
+  --shell-main-top: #f6f7f9;
+  --shell-main-bottom: #eceef2;
+  --surface-card: #ffffff;
+  --surface-raised: #ffffff;
+  --line: #d5d8de;
+  --line-strong: #c3c7cf;
+  --line-control: #7f8590;
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-border: rgba(17, 17, 17, 0.08);
+
+  --text: #171717;
+  --text-secondary: #4b4b53;
+  --text-muted: #63636b;
+
+  --outcome-replied: #196e4b;
+  --outcome-hidden: #c02228;
+  --outcome-hold: #9a4d00;
+  --outcome-none: #63636b;
+  --outcome-progress: #0b5fbf;
+  --outcome-failed: #c02228;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --accent: #aeb6c2;
+  --accent-hover: #c9d0da;
+  --accent-soft: rgba(174, 182, 194, 0.11);
+  --accent-metal: linear-gradient(180deg, #ffffff 0%, #aeb6c2 42%, #888e97 100%);
+  --text-on-accent: #101014;
+
+  --shell-sidebar: #050608;
+  --shell-main-top: #14171c;
+  --shell-main-bottom: #0c0e12;
+  --surface-card: #171a1f;
+  --surface-raised: #1d2127;
+  --line: #1e2228;
+  --line-strong: #2a2f36;
+  --line-control: #6b7380;
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.08);
+
+  --text: #eeeeee;
+  --text-secondary: #b4b4bb;
+  --text-muted: #8c8c93;
+
+  --outcome-replied: #3dd68c;
+  --outcome-hidden: #ff6369;
+  --outcome-hold: #ffb224;
+  --outcome-none: #8c8c93;
+  --outcome-progress: #3e9eff;
+  --outcome-failed: #ef5a5f;
+}

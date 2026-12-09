@@ -14,3 +14,6 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Written by next dev on start; the same guidance is in CLAUDE.md rule 15
+apps/web/AGENTS.md
