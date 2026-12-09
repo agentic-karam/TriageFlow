@@ -43,6 +43,7 @@ test:
 test-integration: ## needs the local Postgres and Redis from 'make dev'
 	pnpm --filter @triageflow/db test:integration
 	pnpm --filter @triageflow/api test:integration
+	pnpm --filter @triageflow/worker-ts test:integration
 
 structure: ## folder structure and import boundaries (ADR-0011)
 	pnpm structure

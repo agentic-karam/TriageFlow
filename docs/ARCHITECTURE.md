@@ -356,7 +356,7 @@ One setting, three positions, shown as a slider in onboarding:
 
 ### 6.3 Pacing
 
-Replies posted within seconds of a comment, at volume, look automated and can trip platform rate limits. The workflow sleeps for a jittered delay (creator-configurable, default 30–180 seconds) before posting, and a per-account token bucket in Redis caps replies per hour. Temporal timers make the delay free and crash-safe.
+Replies posted within seconds of a comment, at volume, look automated and can trip platform rate limits. The workflow sleeps for a jittered delay (creator-configurable, default 30–180 seconds) before posting, and a per-account counter in Redis caps replies per hour. Temporal timers make the delay free and crash-safe.
 
 ### 6.4 Undo
 
@@ -439,7 +439,7 @@ start(comment)
  │     ├─ generateReply        activity (Claude, Sonnet tier)
  │     ├─ integrityCheck       activity
  │     ├─ sleep(jittered delay)
- │     ├─ acquireReplySlot     activity (Redis token bucket; retry with backoff)
+ │     ├─ acquireReplySlot     activity (Redis hourly counter; retry with backoff)
  │     └─ postReply            activity (Meta API, idempotency key = workflow ID)
  ├─ HIDE:  hideComment         activity
  ├─ HOLD:  await signal `creatorDecision` (approve | edit | dismiss), 14-day timeout
@@ -559,7 +559,7 @@ Instagram accounts must be professional (Business or Creator) and linked to a Fa
 ### 11.4 `packages/meta-client`
 
 - One typed client with a platform adapter per network; the workflow never branches on platform.
-- Reads rate-limit headers and reports usage to Redis so the token bucket adapts.
+- Reads rate-limit headers and reports usage to Redis so the reply limit can adapt.
 - All responses parsed with Zod; unknown shapes fail loudly in staging and degrade gracefully in production.
 - A recorded-fixture test suite, and the same interface implemented by `tools/meta-sim` for local development.
 
@@ -816,10 +816,10 @@ Temporal owns durability. Redis owns everything that must be fast and can be reb
 | Use | Mechanism |
 |---|---|
 | Webhook dedup | `SET NX` with TTL on event ID |
-| Per-account reply rate limit | Token bucket (Lua script) |
+| Per-account reply rate limit | Counter per account per clock hour (`INCR` + `EXPIRE` in one transaction); over the cap the activity fails and Temporal retries with backoff |
 | Meta API quota tracking | Counters fed from rate-limit headers |
-| Daily LLM budget | `INCRBYFLOAT` per account per day, checked before Tier 2 and reply generation |
-| Spam burst detection | Sliding-window counters on normalized comment text |
+| Daily LLM budget | Counter per account per UTC day, reserved before each Tier 2 call. Counts calls until the Claude tier reports cost, then `INCRBYFLOAT` of spend |
+| Spam burst detection | Counter per account on the SHA-256 of the normalised, folded text, expiring ten minutes after the last sighting; the text itself never reaches Redis |
 | Live dashboard | Pub/sub channel per workspace → SSE |
 | Hot reads | Cached policy settings, voice profile, dashboard counters |
 | Reply lock | Short-lived lock per comment as a second guard against double replies |
