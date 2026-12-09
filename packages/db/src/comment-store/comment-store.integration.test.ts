@@ -129,6 +129,22 @@ it("opens one hold per comment however often the activity runs", async () => {
   ).toEqual([{ reason: "protected_label", suggested_action: "HIDE", suggested_reply: null, status: "open" }]);
 });
 
+it("five simultaneous calls for a comment never seen before leave one comment, one decision and one hold", async () => {
+  const busy = comment("c_busy", { platformPostId: "post_busy" });
+
+  await Promise.all([
+    ...Array.from({ length: 5 }, () => store.openHold(busy, { reason: "creator_setting" })),
+    ...Array.from({ length: 5 }, () => store.recordDecision(busy, decision)),
+  ]);
+
+  expect(
+    await database.$client`
+      select (select count(*)::int from holds h where h.comment_id = c.id) as holds,
+             (select count(*)::int from decisions d where d.comment_id = c.id) as decisions
+      from comments c where c.platform_comment_id = 'c_busy'`,
+  ).toEqual([{ holds: 1, decisions: 1 }]);
+});
+
 it("a comment held again after its first hold was resolved gets a new hold", async () => {
   const held = comment("c_again");
 
